@@ -22,3 +22,8 @@ npx tsc --noEmit
 ## License
 
 GNU General Public License v2.0 or later ([GPL-2.0-or-later](https://www.gnu.org/licenses/gpl-2.0.html)).
+
+## Architecture Phases
+
+### Phase 1: Document Schema (`src/schema/`)
+Single source of truth for `SmartSlideDoc` (`schemaVersion: 1`), JSON Schema (`src/schema/schema.json`), Ajv + semantic validation (`validateDoc()`), versioned migrations (`migrateDoc()`), breakpoint inheritance (`resolveDeviceBox()`), sample fixtures, and 13 Jest unit tests (`npm test`).
