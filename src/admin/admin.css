@@ -891,19 +891,19 @@ body.ss-builder-mode {
 
 .ss-handle {
 	position: absolute;
-	width: 7px;
-	height: 7px;
+	width: 9px;
+	height: 9px;
 	border-radius: 50%;
 	background: #ffffff;
 	border: 1px solid #000000;
-	pointer-events: none;
+	pointer-events: auto;
 	z-index: 15;
 }
 
-.ss-handle--n { top: -4px; left: 50%; transform: translateX(-50%); }
-.ss-handle--s { bottom: -4px; left: 50%; transform: translateX(-50%); }
-.ss-handle--w { left: -4px; top: 50%; transform: translateY(-50%); }
-.ss-handle--e { right: -4px; top: 50%; transform: translateY(-50%); }
+.ss-handle--n { top: -5px; left: 50%; transform: translateX(-50%); cursor: ns-resize; }
+.ss-handle--s { bottom: -5px; left: 50%; transform: translateX(-50%); cursor: ns-resize; }
+.ss-handle--w { left: -5px; top: 50%; transform: translateY(-50%); cursor: ew-resize; }
+.ss-handle--e { right: -5px; top: 50%; transform: translateY(-50%); cursor: ew-resize; }
 
 .ss-handle--se {
 	position: absolute;

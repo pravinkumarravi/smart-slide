@@ -18,8 +18,11 @@ interface BuilderStageProps {
 	onResizeLayer: ( idx: number, patch: Partial<Layer> ) => void;
 }
 
+type ResizeEdge = 'n' | 's' | 'w' | 'e' | 'se';
+
 interface DragState {
 	mode: 'move' | 'resize';
+	edge?: ResizeEdge;
 	idx: number;
 	startX: number;
 	startY: number;
@@ -215,8 +218,15 @@ export default function BuilderStage( {
 			const d = dragRef.current;
 			if ( d ) {
 				if ( d.mode === 'resize' ) {
+					const edge = d.edge || 'se';
 					if ( d.layer.type === 'text' || d.layer.type === 'button' || d.layer.type === 'svg' ) {
-						const nextFs = Math.max( 10, Math.round( d.origFontSize + d.dy * 0.5 ) );
+						const delta =
+							edge === 'e' ? d.dx :
+							edge === 'w' ? -d.dx :
+							edge === 's' ? d.dy :
+							edge === 'n' ? -d.dy :
+							( d.dx + d.dy ) * 0.5;
+						const nextFs = Math.max( 10, Math.round( d.origFontSize + delta * 0.4 ) );
 						d.el.style.fontSize = `${ nextFs }px`;
 						if ( tooltipRef.current ) {
 							tooltipRef.current.style.display = 'block';
@@ -225,10 +235,28 @@ export default function BuilderStage( {
 							tooltipRef.current.textContent = `Size: ${ nextFs }px`;
 						}
 					} else {
-						const nw = Math.max( 24, d.origWidth + d.dx );
-						const nh = Math.max( 24, d.origHeight + d.dy );
+						let nw = d.origWidth;
+						let nh = d.origHeight;
+						let nx = d.origX;
+						let ny = d.origY;
+						if ( edge === 'e' || edge === 'se' ) {
+							nw = Math.max( 24, d.origWidth + d.dx );
+						}
+						if ( edge === 'w' ) {
+							nw = Math.max( 24, d.origWidth - d.dx );
+							nx = d.origX + ( d.origWidth - nw );
+						}
+						if ( edge === 's' || edge === 'se' ) {
+							nh = Math.max( 24, d.origHeight + d.dy );
+						}
+						if ( edge === 'n' ) {
+							nh = Math.max( 24, d.origHeight - d.dy );
+							ny = d.origY + ( d.origHeight - nh );
+						}
 						d.el.style.width = `${ nw }px`;
 						d.el.style.height = `${ nh }px`;
+						d.el.style.left = `${ nx }px`;
+						d.el.style.top = `${ ny }px`;
 						if ( tooltipRef.current ) {
 							tooltipRef.current.style.display = 'block';
 							tooltipRef.current.style.left = `${ clientX + 14 }px`;
@@ -295,7 +323,12 @@ export default function BuilderStage( {
 		};
 	};
 
-	const onResizePointerDown = ( e: PointerEvent<HTMLSpanElement>, idx: number, layer: Layer ) => {
+	const onResizePointerDown = (
+		e: PointerEvent<HTMLSpanElement>,
+		idx: number,
+		layer: Layer,
+		edge: ResizeEdge = 'se'
+	) => {
 		e.stopPropagation();
 		if ( layer.locked ) return;
 		const layerEl = e.currentTarget.parentElement as HTMLDivElement | null;
@@ -303,6 +336,7 @@ export default function BuilderStage( {
 		layerEl.setPointerCapture( e.pointerId );
 		dragRef.current = {
 			mode: 'resize',
+			edge,
 			idx,
 			startX: e.clientX,
 			startY: e.clientY,
@@ -331,12 +365,35 @@ export default function BuilderStage( {
 		if ( d.dx !== 0 || d.dy !== 0 ) {
 			justDraggedRef.current = true;
 			if ( d.mode === 'resize' ) {
+				const edge = d.edge || 'se';
 				if ( d.layer.type === 'text' || d.layer.type === 'button' || d.layer.type === 'svg' ) {
-					onResizeLayer( d.idx, { fontSize: Math.max( 10, Math.round( d.origFontSize + d.dy * 0.5 ) ) } );
+					const delta =
+						edge === 'e' ? d.dx :
+						edge === 'w' ? -d.dx :
+						edge === 's' ? d.dy :
+						edge === 'n' ? -d.dy :
+						( d.dx + d.dy ) * 0.5;
+					onResizeLayer( d.idx, { fontSize: Math.max( 10, Math.round( d.origFontSize + delta * 0.4 ) ) } );
 				} else {
+					let nw = d.origWidth;
+					let nh = d.origHeight;
+					let nx = d.origX;
+					let ny = d.origY;
+					if ( edge === 'e' || edge === 'se' ) nw = Math.max( 24, d.origWidth + d.dx );
+					if ( edge === 'w' ) {
+						nw = Math.max( 24, d.origWidth - d.dx );
+						nx = d.origX + ( d.origWidth - nw );
+					}
+					if ( edge === 's' || edge === 'se' ) nh = Math.max( 24, d.origHeight + d.dy );
+					if ( edge === 'n' ) {
+						nh = Math.max( 24, d.origHeight - d.dy );
+						ny = d.origY + ( d.origHeight - nh );
+					}
 					onResizeLayer( d.idx, {
-						width: Math.max( 24, d.origWidth + d.dx ),
-						height: Math.max( 24, d.origHeight + d.dy ),
+						x: nx,
+						y: ny,
+						width: nw,
+						height: nh,
 					} );
 				}
 			} else {
@@ -408,8 +465,8 @@ export default function BuilderStage( {
 												backgroundColor: layer.bgColor || 'transparent',
 												padding: layer.padding || ( layer.type === 'button' ? '12px 24px' : '0px' ),
 												borderRadius: layer.radius || 0,
-												width: layer.type === 'shape' ? ( layer.width || 200 ) : undefined,
-												height: layer.type === 'shape' ? ( layer.height || 120 ) : undefined,
+												width: layer.width || ( layer.type === 'shape' ? 200 : undefined ),
+												height: layer.height || ( layer.type === 'shape' ? 120 : undefined ),
 											};
 
 											return (
@@ -423,7 +480,18 @@ export default function BuilderStage( {
 													onClick={ ( e ) => e.stopPropagation() }
 												>
 													{ layer.type === 'image' ? (
-														<img src={ layer.src || '' } alt={ layer.alias || '' } draggable={ false } style={ { maxWidth: 280 } } />
+														<img
+															src={ layer.src || '' }
+															alt={ layer.alias || '' }
+															draggable={ false }
+															style={ {
+																width: '100%',
+																height: '100%',
+																objectFit: 'contain',
+																display: 'block',
+																maxWidth: layer.width ? 'none' : 280,
+															} }
+														/>
 													) : layer.type === 'video' ? (
 														<div style={ { padding: '12px 18px', background: 'rgba(0,0,0,0.65)', borderRadius: 6 } }>▶ Video: { layer.alias }</div>
 													) : layer.type === 'audio' ? (
@@ -435,13 +503,13 @@ export default function BuilderStage( {
 													) }
 													{ idx === selectedLayerIdx && (
 														<>
-															<span className="ss-handle ss-handle--n" />
-															<span className="ss-handle ss-handle--s" />
-															<span className="ss-handle ss-handle--w" />
-															<span className="ss-handle ss-handle--e" />
+															<span className="ss-handle ss-handle--n" onPointerDown={ ( e ) => onResizePointerDown( e, idx, layer, 'n' ) } title="Resize height" />
+															<span className="ss-handle ss-handle--s" onPointerDown={ ( e ) => onResizePointerDown( e, idx, layer, 's' ) } title="Resize height" />
+															<span className="ss-handle ss-handle--w" onPointerDown={ ( e ) => onResizePointerDown( e, idx, layer, 'w' ) } title="Resize width" />
+															<span className="ss-handle ss-handle--e" onPointerDown={ ( e ) => onResizePointerDown( e, idx, layer, 'e' ) } title="Resize width" />
 															<span
 																className="ss-handle--se"
-																onPointerDown={ ( e ) => onResizePointerDown( e, idx, layer ) }
+																onPointerDown={ ( e ) => onResizePointerDown( e, idx, layer, 'se' ) }
 																title="Drag to resize"
 															>
 																&#x2922;
