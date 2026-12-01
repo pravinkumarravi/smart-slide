@@ -1,0 +1,25 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "smart-slide/slider",
+  "version": "2.0.0",
+  "title": "Smart Slide",
+  "category": "media",
+  "icon": "slides",
+  "description": "Embed a Smart Slide responsive hero or slider module.",
+  "attributes": {
+    "alias": {
+      "type": "string",
+      "default": ""
+    }
+  },
+  "supports": {
+    "html": false,
+    "align": [
+      "wide",
+      "full"
+    ]
+  },
+  "textdomain": "smart-slide",
+  "editorScript": "file:../../build/block.js"
+}

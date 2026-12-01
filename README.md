@@ -1,0 +1,24 @@
+# Smart Slide
+
+Open-source (**GPLv2+**) visual responsive slider and hero module builder for WordPress, powered by WordPress React (`@wordpress/scripts`), TypeScript, REST API (`smart-slide/v1`), GSAP 3, Three.js WebGL, WaveSurfer.js, and an async Velocity-style frontend engine.
+
+## Features
+
+- **Full-Screen Visual Studio:** `100vw × 100vh` dark studio editor with dynamic `<canvas>` pixel rulers, mouse crosshair markers, Photoshop-style checkerboard canvas, dotted bounding boxes, live drag coordinate tooltips, and 60fps Pointer Events + `requestAnimationFrame` drag/resize.
+- **Responsive Breakpoints:** Desktop (`1240px`), Notebook (`1024px`), Tablet (`778px`), and Mobile (`480px`) grid sizes and per-device layer visibility.
+- **Layer Types:** Text (with GSAP SplitText word/character stagger), Image, Button, Shape, Video, Audio (with WaveSurfer.js waveform preview), Icon/SVG, Row, and Group.
+- **Velocity-Style Frontend:** Semantic Custom Elements (`<ss-slider>`, `<ss-slide>`, `<ss-layers>`, `<ss-txt>`, `<ss-btn>`, `<ss-img>`, `<ss-shp>`), `ResizeObserver` proportional scaling, `IntersectionObserver` offscreen pause, `rel="preload"` CSS, `async` script loading, on-demand Three.js WebGL 3D transitions, and transient HTML caching.
+- **WordPress Native:** Gutenberg block (`smart-slide/slider`), `[smart_slide alias="..."]` shortcode, WordPress Media Library, and built-in CodeMirror (`wp.codeEditor`).
+
+## Development
+
+```bash
+npm install
+npm run build   # Production build into build/
+npm run start   # Watch mode
+npx tsc --noEmit
+```
+
+## License
+
+GNU General Public License v2.0 or later ([GPL-2.0-or-later](https://www.gnu.org/licenses/gpl-2.0.html)).
