@@ -36,3 +36,6 @@ Extended `SmartSlideDoc` to `schemaVersion: 2` (`LayerTiming` enter/hold/exit se
 
 ### Timeline Phase B: Dock Shell, Toolbar, Ruler & Playhead
 Added `<TimelineDock>`, `<TimelineToolbar>` (7-tool cluster, timing/speed popover, `Edit`/`Preview-loop` chip, filter/search, zoom/collapse), `<TimeRuler>` (adaptive ticks, click-to-jump, slide-end marker), `<Playhead>` (Pointer Events + rAF drag with `MM:SS:CS` flag), and scoped `ss-tl-*` CSS with `--ss-tl-*` dark/light tokens & `prefers-reduced-motion` (`src/admin/components/timeline/`).
+
+### Timeline Drag Phase A: `useDrag` Hook & Drag Math Helpers
+Added pixel-threshold `snapTime()`, `clampClip()`, `formatTime()` in `src/admin/components/timeline/timelineMath.ts` and the central Pointer Events + `setPointerCapture` + `requestAnimationFrame` `useDrag()` controller hook in `src/admin/components/timeline/useDrag.ts` (`tests/useDrag.test.ts`).

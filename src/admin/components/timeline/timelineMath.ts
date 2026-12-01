@@ -50,6 +50,60 @@ export function formatTimecode( ms: number ): string {
 	return `${ pad( min ) }:${ pad( sec ) }:${ pad( cs ) }`;
 }
 
+export const formatTime = formatTimecode;
+
+export interface ClampedClipBounds {
+	startMs: number;
+	durationMs: number;
+	clampedToSlideEnd: boolean;
+}
+
+/**
+ * Pixel-threshold wrapper around resolveSnap().
+ */
+export function snapTime(
+	timeMs: number,
+	targetsMs: number[],
+	thresholdPx: number,
+	zoomPxPerSec: number
+): SnapResult {
+	const thresholdMs = pxToTime( thresholdPx, zoomPxPerSec );
+	return resolveSnap( timeMs, targetsMs, thresholdMs );
+}
+
+/**
+ * Clamps a clip's startMs and durationMs to [0, slideDurationMs] with >= minDurationMs.
+ */
+export function clampClip(
+	startMs: number,
+	durationMs: number,
+	slideDurationMs: number,
+	minDurationMs = MIN_CLIP_DURATION_MS
+): ClampedClipBounds {
+	const safeDur = Math.max( minDurationMs, Math.round( durationMs ) );
+	const safeStart = Math.max( 0, Math.round( startMs ) );
+	if ( safeStart + safeDur > slideDurationMs ) {
+		const maxStart = Math.max( 0, slideDurationMs - safeDur );
+		if ( safeStart > maxStart ) {
+			return {
+				startMs: maxStart,
+				durationMs: Math.min( safeDur, Math.max( minDurationMs, slideDurationMs ) ),
+				clampedToSlideEnd: true,
+			};
+		}
+		return {
+			startMs: safeStart,
+			durationMs: Math.max( minDurationMs, slideDurationMs - safeStart ),
+			clampedToSlideEnd: true,
+		};
+	}
+	return {
+		startMs: safeStart,
+		durationMs: safeDur,
+		clampedToSlideEnd: false,
+	};
+}
+
 /**
  * Picks an adaptive major/minor tick interval based on zoom (px/sec)
  * and generates ticks within [viewStartMs, viewEndMs].

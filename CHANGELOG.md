@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Timeline Drag Phase A: `useDrag` Hook & Drag Math Helpers
+- Added `useDrag()` (`src/admin/components/timeline/useDrag.ts`) using Pointer Events, `setPointerCapture`, ref-only drag state, and `requestAnimationFrame` batching with single `pointerup` commit.
+- Added `snapTime()`, `clampClip()`, and `formatTime()` in `src/admin/components/timeline/timelineMath.ts`, plus 5 unit tests in `tests/useDrag.test.ts`.
+
 ### Timeline Phase B: Dock Shell, Toolbar, Ruler & Playhead
 - Added `<TimelineDock>`, `<TimelineToolbar>`, `<TimeRuler>`, `<Playhead>`, inline SVG `icons.tsx`, and `timeline.css` (`--ss-tl-*` dark/light theme tokens + `prefers-reduced-motion`) in `src/admin/components/timeline/`.
 - Implemented Ctrl/Cmd+wheel cursor-centered zoom, Space/middle-mouse pan, top-edge dock height resize (min 120px, max 60vh, double-click collapse), resizable sticky track sidebar, and live `MM:SS:CS` playhead scrubbing.
