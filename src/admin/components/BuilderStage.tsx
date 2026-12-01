@@ -225,9 +225,10 @@ export default function BuilderStage( {
 							edge === 'w' ? -d.dx :
 							edge === 's' ? d.dy :
 							edge === 'n' ? -d.dy :
-							( d.dx + d.dy ) * 0.5;
-						const nextFs = Math.max( 10, Math.round( d.origFontSize + delta * 0.4 ) );
+							( d.dx >= 0 && d.dy >= 0 ? Math.max( d.dx, d.dy ) : ( d.dx + d.dy ) * 0.5 );
+						const nextFs = Math.max( 10, Math.round( d.origFontSize + delta * 0.5 ) );
 						d.el.style.fontSize = `${ nextFs }px`;
+						d.el.style.lineHeight = '1.2';
 						if ( tooltipRef.current ) {
 							tooltipRef.current.style.display = 'block';
 							tooltipRef.current.style.left = `${ clientX + 14 }px`;
@@ -333,6 +334,10 @@ export default function BuilderStage( {
 		if ( layer.locked ) return;
 		const layerEl = e.currentTarget.parentElement as HTMLDivElement | null;
 		if ( ! layerEl ) return;
+		const imgEl = layerEl.querySelector( 'img' );
+		if ( imgEl ) {
+			imgEl.style.maxWidth = 'none';
+		}
 		layerEl.setPointerCapture( e.pointerId );
 		dragRef.current = {
 			mode: 'resize',
@@ -342,9 +347,9 @@ export default function BuilderStage( {
 			startY: e.clientY,
 			origX: Number( layer.x || 0 ),
 			origY: Number( layer.y || 0 ),
-			origFontSize: Number( layer.fontSize || 18 ),
-			origWidth: Number( layer.width || layerEl.offsetWidth || 200 ),
-			origHeight: Number( layer.height || layerEl.offsetHeight || 120 ),
+			origFontSize: parseFloat( String( layer.fontSize || 18 ) ) || 18,
+			origWidth: parseFloat( String( layer.width || '' ) ) || layerEl.offsetWidth || 200,
+			origHeight: parseFloat( String( layer.height || '' ) ) || layerEl.offsetHeight || 120,
 			dx: 0,
 			dy: 0,
 			el: layerEl,
@@ -372,8 +377,8 @@ export default function BuilderStage( {
 						edge === 'w' ? -d.dx :
 						edge === 's' ? d.dy :
 						edge === 'n' ? -d.dy :
-						( d.dx + d.dy ) * 0.5;
-					onResizeLayer( d.idx, { fontSize: Math.max( 10, Math.round( d.origFontSize + delta * 0.4 ) ) } );
+						( d.dx >= 0 && d.dy >= 0 ? Math.max( d.dx, d.dy ) : ( d.dx + d.dy ) * 0.5 );
+					onResizeLayer( d.idx, { fontSize: Math.max( 10, Math.round( d.origFontSize + delta * 0.5 ) ) } );
 				} else {
 					let nw = d.origWidth;
 					let nh = d.origHeight;
