@@ -1,282 +1,332 @@
 import {
 	CURRENT_SCHEMA_VERSION,
-	Layer,
-	LayerType,
-	Slide,
-	SlideBackground,
-	SlideTransition,
-	SmartSlideDoc,
+	type Clip,
+	type DeviceKey,
+	type Easing,
+	type Layer,
+	type LayerContent,
+	type LayerType,
+	type MediaRef,
+	type ModuleSettings,
+	type NavControlSettings,
+	type Sequence,
+	type Slide,
+	type SmartSlideDoc,
 } from './types';
 
-type RawRecord = Record<string, unknown>;
+type RawRecord = Record< string, unknown >;
 
-type MigrationFn = ( doc: RawRecord ) => RawRecord;
-
-function isRecord( val: unknown ): val is RawRecord {
-	return typeof val === 'object' && val !== null && ! Array.isArray( val );
+function isRecord( value: unknown ): value is RawRecord {
+	return typeof value === 'object' && value !== null && ! Array.isArray( value );
 }
 
-function asString( val: unknown, fallback: string ): string {
-	return typeof val === 'string' && val.length > 0 ? val : fallback;
+function asString( value: unknown, fallback: string ): string {
+	return typeof value === 'string' ? value : fallback;
 }
 
-function asNumber( val: unknown, fallback: number ): number {
-	return typeof val === 'number' && Number.isFinite( val ) ? val : fallback;
+function asNumber( value: unknown, fallback: number ): number {
+	return typeof value === 'number' && Number.isFinite( value ) ? value : fallback;
 }
 
-function asBoolean( val: unknown, fallback: boolean ): boolean {
-	return typeof val === 'boolean' ? val : fallback;
+function asBoolean( value: unknown, fallback: boolean ): boolean {
+	return typeof value === 'boolean' ? value : fallback;
 }
 
-function mapLegacyLayerType( rawType: unknown ): LayerType {
-	switch ( rawType ) {
-		case 'text':
-		case 'image':
-		case 'button':
-		case 'shape':
-		case 'video':
-		case 'audio':
-		case 'row':
-		case 'group':
-			return rawType;
-		case 'svg':
-		case 'icon':
-			return 'icon';
-		default:
-			return 'text';
-	}
-}
-
-function migrateV0Layer( raw: RawRecord, idx: number, slideDuration: number ): Layer {
-	const type = mapLegacyLayerType( raw.type );
-	const delay = Math.max( 0, asNumber( raw.delay, 0 ) );
-	const duration = Math.max( 0, asNumber( raw.duration, 600 ) );
-	const vis = isRecord( raw.visibility ) ? raw.visibility : {};
-
-	const desktopW = asNumber( raw.width, type === 'shape' ? 200 : 320 );
-	const desktopH = asNumber( raw.height, type === 'shape' ? 120 : 60 );
-
+function defaultNavControl( enabled = false ): NavControlSettings {
 	return {
-		id: asString( raw.id, `layer-${ idx + 1 }` ),
-		name: asString( raw.alias, asString( raw.name, `Layer ${ idx + 1 }` ) ),
-		type,
-		locked: asBoolean( raw.locked, false ),
-		hidden: asBoolean( raw.hiddenInEditor, false ),
-		zIndex: Math.trunc( asNumber( raw.zIndex, idx + 1 ) ),
-		timing: {
-			start: delay,
-			end: Math.max( delay, slideDuration ),
-		},
-		perDevice: {
-			desktop: {
-				x: asNumber( raw.x, 0 ),
-				y: asNumber( raw.y, 0 ),
-				w: desktopW,
-				h: desktopH,
-				visible: vis.d !== false,
-				fontSize: asNumber( raw.fontSize, 18 ),
-			},
-			notebook: {
-				visible: vis.n !== false,
-				inheritFromLarger: vis.n !== false,
-			},
-			tablet: {
-				visible: vis.t !== false,
-				inheritFromLarger: vis.t !== false,
-			},
-			mobile: {
-				visible: vis.m !== false,
-				inheritFromLarger: vis.m !== false,
-			},
-		},
-		style: {
-			color: asString( raw.color, '#ffffff' ),
-			background: asString( raw.bgColor, 'transparent' ),
-			radius: Math.max( 0, asNumber( raw.radius, 0 ) ),
-			fontFamily: asString( raw.fontFamily, 'Roboto' ),
-			fontWeight: asString( raw.fontWeight, '400' ),
-			padding: asString( raw.padding, '0px' ),
-			customClass: typeof raw.customClass === 'string' ? raw.customClass : undefined,
-			customId: typeof raw.customId === 'string' ? raw.customId : undefined,
-		},
-		content: {
-			text: typeof raw.text === 'string' ? raw.text : undefined,
-			src: typeof raw.src === 'string' ? raw.src : undefined,
-			href: typeof raw.url === 'string' ? raw.url : undefined,
-		},
-		animations: {
-			in: {
-				preset: 'fadeUp',
-				from: { opacity: 0, y: 18 },
-				to: { opacity: 1, y: 0 },
-				duration,
-				delay,
-				easing: 'power3.out',
-				split:
-					raw.splitText === 'words' || raw.splitText === 'chars' || raw.splitText === 'lines'
-						? raw.splitText
-						: undefined,
-				stagger: 35,
-			},
-			out: {
-				preset: 'fadeOut',
-				from: { opacity: 1 },
-				to: { opacity: 0 },
-				duration: 400,
-				delay: 0,
-				easing: 'power2.in',
-			},
+		enabled,
+		skin: 'default',
+		layout: { position: 'center', offsetX: 16, offsetY: 0 },
+		view: {
+			animation: 'fade',
+			devices: [ 'desktop', 'notebook', 'tablet', 'mobile' ],
+			autoHideDelay: 0,
 		},
 	};
 }
 
-function migrateV0ToV1( raw: RawRecord ): RawRecord {
+export function createDefaultModuleSettings(
+	overrides?: Partial< ModuleSettings >
+): ModuleSettings {
+	const base: ModuleSettings = {
+		kind: 'slider',
+		layoutMode: 'fullwidth',
+		devices: {
+			desktop: { enabled: true, canvasWidth: 1240, canvasHeight: 600 },
+			notebook: { enabled: true, canvasWidth: 1024, canvasHeight: 540 },
+			tablet: { enabled: true, canvasWidth: 778, canvasHeight: 480 },
+			mobile: { enabled: true, canvasWidth: 480, canvasHeight: 640 },
+		},
+		sizeLimits: {},
+		spacing: {
+			margin: { top: 0, right: 0, bottom: 0, left: 0 },
+			padding: { top: 0, right: 0, bottom: 0, left: 0 },
+		},
+		position: { pinTop: false, overflow: 'hidden' },
+		perspective3d: { enabled: false, type: 'global', depth: 1000 },
+		layerScaling: 'proportional',
+		slideshow: {
+			autoplay: true,
+			loop: true,
+			defaultDuration: 6000,
+			order: 'sequential',
+			pauseOnHover: true,
+			initDelay: 0,
+		},
+		progressBar: {
+			enabled: true,
+			type: 'horizontal',
+			style: { color: '#3b82f6', backgroundColor: 'rgba(255,255,255,0.2)', size: 4 },
+			position: 'bottom',
+			devices: [ 'desktop', 'notebook', 'tablet', 'mobile' ],
+		},
+		navigation: {
+			arrows: defaultNavControl( true ),
+			bullets: defaultNavControl( true ),
+			tabs: defaultNavControl( false ),
+			thumbnails: defaultNavControl( false ),
+			scrubber: defaultNavControl( false ),
+			wheel: { enabled: false, threshold: 40 },
+			keyboard: { enabled: true },
+			touch: { enabled: true, swipeThreshold: 50 },
+		},
+		parallax: { trigger: 'none', disableOnMobile: true },
+		style: {
+			background: 'transparent',
+			overlay: 'none',
+			shadow: 'none',
+			preloader: 'none',
+		},
+		a11y: { aria: true, liveAnnouncements: true },
+		browserDevice: {
+			lazyLoad: 'smart',
+			hardwareAcceleration: true,
+			disableOnMobile: [],
+		},
+		customCss: '',
+		customJs: '',
+		content_source: 'manual',
+	};
+
+	return overrides ? { ...base, ...overrides } : base;
+}
+
+export function createDefaultSequences(): Sequence[] {
+	return [
+		{ id: 'enter', name: 'Enter', kind: 'enter', previewFrom: 'last', markers: [] },
+		{ id: 'exit', name: 'Exit', kind: 'exit', previewFrom: 'enter', markers: [] },
+	];
+}
+
+function mapLegacyLayerType( raw: unknown ): LayerType {
+	const allowed: LayerType[] = [
+		'text',
+		'headline',
+		'button',
+		'image',
+		'shape',
+		'video',
+		'audio',
+		'icon',
+		'svg',
+		'row',
+		'column',
+		'group',
+		'counter',
+		'rating',
+		'formField',
+		'menu',
+		'effect',
+	];
+	if ( typeof raw === 'string' && allowed.includes( raw as LayerType ) ) {
+		return raw as LayerType;
+	}
+	return 'text';
+}
+
+function migrateLegacyContent( type: LayerType, rawContent: unknown ): LayerContent {
+	const c = isRecord( rawContent ) ? rawContent : {};
+	switch ( type ) {
+		case 'headline':
+			return {
+				kind: 'headline',
+				html: asString( c.html ?? c.text, 'Headline' ),
+				tag: ( asString( c.tag, 'h2' ) as 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' ),
+			};
+		case 'button':
+			return {
+				kind: 'button',
+				label: asString( c.label ?? c.text, 'Click Here' ),
+				href: typeof c.href === 'string' ? c.href : undefined,
+			};
+		case 'image':
+			return {
+				kind: 'image',
+				src: asString( c.src, '' ),
+				alt: typeof c.alt === 'string' ? c.alt : '',
+				fit: 'cover',
+			};
+		case 'shape':
+			return {
+				kind: 'shape',
+				shape: ( asString( c.shape, 'rect' ) as 'rect' | 'circle' | 'ellipse' | 'line' | 'cover' | 'custom' ),
+			};
+		case 'video':
+			return {
+				kind: 'video',
+				source: 'local',
+				src: asString( c.src, '' ),
+			};
+		case 'audio':
+			return { kind: 'audio', src: asString( c.src, '' ) };
+		case 'icon':
+			return { kind: 'icon', iconName: asString( c.iconName ?? c.icon, 'star' ) };
+		case 'svg':
+			return { kind: 'svg', markup: asString( c.markup, '<svg viewBox="0 0 24 24"></svg>' ) };
+		case 'row':
+			return { kind: 'row', columns: asNumber( c.columns, 2 ), gap: asNumber( c.gap, 16 ) };
+		case 'column':
+			return { kind: 'column' };
+		case 'group':
+			return { kind: 'group' };
+		default:
+			return { kind: 'text', html: asString( c.html ?? c.text, 'Text Layer' ) };
+	}
+}
+
+function migrateV0ToV1( raw: RawRecord ): SmartSlideDoc {
 	const now = new Date().toISOString();
-	const params = isRecord( raw.params ) ? raw.params : {};
-	const sizes = isRecord( params.sizes ) ? params.sizes : {};
-	const nav = isRecord( params.nav ) ? params.nav : {};
-
-	const dSize = isRecord( sizes.d ) ? sizes.d : {};
-	const nSize = isRecord( sizes.n ) ? sizes.n : {};
-	const tSize = isRecord( sizes.t ) ? sizes.t : {};
-	const mSize = isRecord( sizes.m ) ? sizes.m : {};
-
-	const rawLayout = params.layoutType;
-	const layout =
-		rawLayout === 'fixed' ||
-		rawLayout === 'responsive' ||
-		rawLayout === 'fullwidth' ||
-		rawLayout === 'fullscreen'
-			? rawLayout
-			: rawLayout === 'auto'
-				? 'responsive'
-				: 'fullwidth';
+	const rawSettings = isRecord( raw.settings ) ? raw.settings : {};
+	const settings = createDefaultModuleSettings( {
+		layoutMode: ( asString( rawSettings.layout, 'fullwidth' ) as ModuleSettings[ 'layoutMode' ] ),
+	} );
 
 	const rawSlides = Array.isArray( raw.slides ) ? raw.slides : [];
-	const slides: Slide[] = rawSlides.map( ( item, sIdx ) => {
-		const s = isRecord( item ) ? item : {};
-		const sp = isRecord( s.params ) ? s.params : {};
-		const duration = Math.max( 100, asNumber( sp.duration, 6000 ) );
-		const bgTypeRaw = sp.bgType;
-		const bgType: SlideBackground['type'] =
-			bgTypeRaw === 'color' ||
-			bgTypeRaw === 'gradient' ||
-			bgTypeRaw === 'image' ||
-			bgTypeRaw === 'video' ||
-			bgTypeRaw === 'transparent'
-				? bgTypeRaw
-				: 'transparent';
-
-		const transRaw = sp.transition && sp.transition !== 'inherit' ? sp.transition : params.transition;
-		const transType: SlideTransition['type'] =
-			transRaw === 'fade' ||
-			transRaw === 'slide' ||
-			transRaw === 'zoom' ||
-			transRaw === 'cube' ||
-			transRaw === 'flip' ||
-			transRaw === 'none'
-				? transRaw
-				: 'fade';
-
-		const rawLayers = Array.isArray( s.layers ) ? s.layers : [];
-		const layers = rawLayers
-			.filter( isRecord )
-			.map( ( l, lIdx ) => migrateV0Layer( l, lIdx, duration ) );
+	const slides: Slide[] = rawSlides.map( ( s, sIdx ) => {
+		const sr = isRecord( s ) ? s : {};
+		const rawLayers = Array.isArray( sr.layers ) ? sr.layers : [];
+		const layers: Layer[] = rawLayers.map( ( l, lIdx ) => {
+			const lr = isRecord( l ) ? l : {};
+			const type = mapLegacyLayerType( lr.type );
+			const timing = isRecord( lr.timing ) ? lr.timing : {};
+			const enterClip: Clip = {
+				id: `clip-${ lIdx }-enter`,
+				sequenceId: 'enter',
+				facet: 'layer',
+				startMs: asNumber( timing.start, 0 ),
+				keyframes: [
+					{
+						id: 'kf-from',
+						values: { opacity: 0, y: 20 },
+						durationMs: 0,
+						easing: 'linear',
+					},
+					{
+						id: 'kf-to',
+						values: { opacity: 1, y: 0 },
+						durationMs: 600,
+						easing: 'power2.out' as Easing,
+					},
+				],
+			};
+			return {
+				id: asString( lr.id, `layer-${ sIdx }-${ lIdx }` ),
+				name: asString( lr.name, `Layer ${ lIdx + 1 }` ),
+				type,
+				parentId: typeof lr.parentId === 'string' ? lr.parentId : undefined,
+				editorHidden: asBoolean( lr.hidden, false ),
+				editorLocked: asBoolean( lr.locked, false ),
+				positioning: 'absolute',
+				anchor: 'tl',
+				perDevice: {
+					desktop: {
+						x: asNumber( lr.x, 40 ),
+						y: asNumber( lr.y, 40 ),
+						w: typeof lr.w === 'number' ? lr.w : 'auto',
+						h: typeof lr.h === 'number' ? lr.h : 'auto',
+						visible: true,
+					},
+				},
+				style: {},
+				extraStyle: { zIndex: asNumber( lr.zIndex, lIdx + 1 ) },
+				interaction: {},
+				parallax: { enabled: false, depth: 0 },
+				content: migrateLegacyContent( type, lr.content ?? lr ),
+				animation: { clips: { enter: [ enterClip ] } },
+				actions: [],
+			};
+		} );
 
 		return {
-			id: typeof s.id === 'number' || typeof s.id === 'string' ? `slide-${ s.id || sIdx + 1 }` : `slide-${ sIdx + 1 }`,
-			name: asString( sp.title, `Slide ${ sIdx + 1 }` ),
-			duration,
-			background: {
-				type: bgType,
-				color: typeof sp.bgColor === 'string' ? sp.bgColor : undefined,
-				gradient: typeof sp.bgGradient === 'string' ? sp.bgGradient : undefined,
-				src: typeof sp.bgImage === 'string' ? sp.bgImage : undefined,
-			},
-			transition: {
-				type: transType,
-				duration: asNumber( params.speed, 600 ),
-				easing: 'power2.out',
-				webgl: transType === 'cube' || transType === 'flip',
-			},
+			id: asString( sr.id, `slide-${ sIdx + 1 }` ),
+			name: asString( sr.name, `Slide ${ sIdx + 1 }` ),
+			duration: asNumber( sr.duration, 6000 ),
+			background: { type: 'color', color: asString( sr.bgColor, '#0f172a' ) },
+			transition: { type: 'fade', duration: 600, easing: 'power2.out' },
+			sequences: createDefaultSequences(),
 			layers,
 		};
 	} );
 
-	if ( slides.length === 0 ) {
-		slides.push( {
-			id: 'slide-1',
-			name: 'Slide 1',
-			duration: 6000,
-			background: { type: 'transparent' },
-			transition: { type: 'fade', duration: 600, easing: 'power2.out' },
-			layers: [],
-		} );
-	}
+	const rawMedia = Array.isArray( raw.media ) ? raw.media : [];
+	const media: MediaRef[] = rawMedia
+		.filter( isRecord )
+		.map( ( m ) => ( {
+			id: asNumber( m.id, 0 ),
+			url: asString( m.url, '' ),
+			mime: asString( m.mime, 'application/octet-stream' ),
+			w: asNumber( m.w, 0 ),
+			h: asNumber( m.h, 0 ),
+			checksum: typeof m.checksum === 'string' ? m.checksum : undefined,
+		} ) );
 
-	const doc: SmartSlideDoc = {
-		schemaVersion: 1,
-		id: String( raw.id ?? 'doc-1' ),
-		alias: asString( raw.alias, 'smart-slide' ),
+	return {
+		schemaVersion: CURRENT_SCHEMA_VERSION,
+		id: typeof raw.id === 'number' || typeof raw.id === 'string' ? raw.id : 0,
+		alias: asString( raw.alias, 'untitled-slider' ),
 		title: asString( raw.title, 'Untitled Slider' ),
-		createdAt: asString( raw.created_at, now ),
-		updatedAt: asString( raw.updated_at, now ),
-		settings: {
-			breakpoints: {
-				desktop: asNumber( dSize.width, 1240 ),
-				notebook: asNumber( nSize.width, 1024 ),
-				tablet: asNumber( tSize.width, 778 ),
-				mobile: asNumber( mSize.width, 480 ),
-			},
-			layout,
-			autoplay: asBoolean( params.autoplay, true ),
-			loop: true,
-			delay: asNumber( params.delay, 6000 ),
-			pauseOnHover: asBoolean( params.pauseOnHover, true ),
-			navigation: asBoolean( nav.arrows, true ),
-			bullets: asBoolean( nav.bullets, true ),
-			progress: asBoolean( nav.progress, true ),
-			touch: asBoolean( nav.touch, true ),
-			keyboard: asBoolean( nav.keyboard, true ),
-		},
+		createdAt: asString( raw.createdAt, now ),
+		updatedAt: asString( raw.updatedAt, now ),
+		settings,
 		slides,
-		media: [],
+		globalLayers: [],
+		media,
 	};
-
-	return doc as unknown as RawRecord;
 }
 
-const MIGRATIONS: Record<number, MigrationFn> = {
+type MigrationFn = ( doc: RawRecord ) => SmartSlideDoc;
+
+const MIGRATIONS: Record< number, MigrationFn > = {
 	0: migrateV0ToV1,
 };
 
 /**
- * Migrates any raw or legacy document payload up to `CURRENT_SCHEMA_VERSION`.
+ * Migrates any legacy or older SmartSlideDoc payload forward to CURRENT_SCHEMA_VERSION.
  */
-export function migrateDoc( raw: unknown ): SmartSlideDoc {
-	if ( ! isRecord( raw ) ) {
-		throw new Error( 'Cannot migrate non-object document.' );
+export function migrateDoc( input: unknown ): SmartSlideDoc {
+	if ( ! isRecord( input ) ) {
+		throw new Error( 'Cannot migrate non-object SmartSlide document.' );
 	}
 
-	let current: RawRecord = { ...raw };
-	let version =
-		typeof current.schemaVersion === 'number' && Number.isInteger( current.schemaVersion )
-			? current.schemaVersion
-			: 0;
+	const version = typeof input.schemaVersion === 'number' ? input.schemaVersion : 0;
 
 	if ( version > CURRENT_SCHEMA_VERSION ) {
 		throw new Error(
-			`Document schemaVersion ${ version } is newer than supported version ${ CURRENT_SCHEMA_VERSION }.`
+			`Unsupported schemaVersion ${ version } (current max is ${ CURRENT_SCHEMA_VERSION }).`
 		);
 	}
 
-	while ( version < CURRENT_SCHEMA_VERSION ) {
-		const step = MIGRATIONS[ version ];
-		if ( ! step ) {
-			throw new Error( `Missing migration step for schemaVersion ${ version }.` );
+	if ( version === CURRENT_SCHEMA_VERSION ) {
+		return input as unknown as SmartSlideDoc;
+	}
+
+	let current: RawRecord = input;
+	for ( let v = version; v < CURRENT_SCHEMA_VERSION; v++ ) {
+		const fn = MIGRATIONS[ v ];
+		if ( ! fn ) {
+			throw new Error( `Missing migration step from schemaVersion ${ v } to ${ v + 1 }.` );
 		}
-		current = step( current );
-		version = current.schemaVersion as number;
+		current = fn( current ) as unknown as RawRecord;
 	}
 
 	return current as unknown as SmartSlideDoc;

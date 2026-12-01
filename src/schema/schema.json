@@ -1,264 +1,427 @@
 {
-	"$schema": "http://json-schema.org/draft-07/schema#",
-	"title": "SmartSlideDoc",
-	"type": "object",
-	"additionalProperties": false,
-	"required": [
-		"schemaVersion",
-		"id",
-		"alias",
-		"title",
-		"createdAt",
-		"updatedAt",
-		"settings",
-		"slides",
-		"media"
-	],
-	"properties": {
-		"schemaVersion": { "type": "integer", "minimum": 1 },
-		"id": { "type": "string", "minLength": 1 },
-		"alias": { "type": "string", "minLength": 1 },
-		"title": { "type": "string", "minLength": 1 },
-		"createdAt": { "type": "string", "minLength": 1 },
-		"updatedAt": { "type": "string", "minLength": 1 },
-		"settings": {
-			"type": "object",
-			"additionalProperties": false,
-			"required": [
-				"breakpoints",
-				"layout",
-				"autoplay",
-				"loop",
-				"delay",
-				"pauseOnHover",
-				"navigation",
-				"bullets"
-			],
-			"properties": {
-				"breakpoints": {
-					"type": "object",
-					"additionalProperties": false,
-					"required": [ "desktop", "notebook", "tablet", "mobile" ],
-					"properties": {
-						"desktop": { "type": "number", "minimum": 320 },
-						"notebook": { "type": "number", "minimum": 320 },
-						"tablet": { "type": "number", "minimum": 240 },
-						"mobile": { "type": "number", "minimum": 240 }
-					}
-				},
-				"layout": { "type": "string", "enum": [ "fixed", "responsive", "fullwidth", "fullscreen" ] },
-				"autoplay": { "type": "boolean" },
-				"loop": { "type": "boolean" },
-				"delay": { "type": "number", "minimum": 0 },
-				"pauseOnHover": { "type": "boolean" },
-				"navigation": { "type": "boolean" },
-				"bullets": { "type": "boolean" },
-				"progress": { "type": "boolean" },
-				"touch": { "type": "boolean" },
-				"keyboard": { "type": "boolean" }
-			}
-		},
-		"media": {
-			"type": "array",
-			"items": {
-				"type": "object",
-				"additionalProperties": false,
-				"required": [ "id", "url", "mime", "w", "h" ],
-				"properties": {
-					"id": { "type": "string", "minLength": 1 },
-					"url": { "type": "string", "minLength": 1 },
-					"mime": { "type": "string", "minLength": 1 },
-					"w": { "type": "number", "minimum": 0 },
-					"h": { "type": "number", "minimum": 0 },
-					"checksum": { "type": "string" }
-				}
-			}
-		},
-		"slides": {
-			"type": "array",
-			"minItems": 1,
-			"items": {
-				"type": "object",
-				"additionalProperties": false,
-				"required": [ "id", "name", "duration", "background", "transition", "layers" ],
-				"properties": {
-					"id": { "type": "string", "minLength": 1 },
-					"name": { "type": "string" },
-					"duration": { "type": "number", "minimum": 100 },
-					"background": {
-						"type": "object",
-						"additionalProperties": false,
-						"required": [ "type" ],
-						"properties": {
-							"type": { "type": "string", "enum": [ "color", "gradient", "image", "video", "transparent" ] },
-							"color": { "type": "string" },
-							"gradient": { "type": "string" },
-							"src": { "type": "string" },
-							"objectFit": { "type": "string", "enum": [ "cover", "contain", "fill" ] }
-						}
-					},
-					"transition": {
-						"type": "object",
-						"additionalProperties": false,
-						"required": [ "type", "duration", "easing" ],
-						"properties": {
-							"type": { "type": "string", "enum": [ "fade", "slide", "zoom", "cube", "flip", "none" ] },
-							"duration": { "type": "number", "minimum": 0 },
-							"easing": { "type": "string" },
-							"webgl": { "type": "boolean" }
-						}
-					},
-					"layers": {
-						"type": "array",
-						"items": { "$ref": "#/definitions/Layer" }
-					}
-				}
-			}
-		}
-	},
-	"definitions": {
-		"DeviceBox": {
-			"type": "object",
-			"additionalProperties": false,
-			"properties": {
-				"x": { "type": "number" },
-				"y": { "type": "number" },
-				"w": { "type": "number", "minimum": 0 },
-				"h": { "type": "number", "minimum": 0 },
-				"rotation": { "type": "number" },
-				"visible": { "type": "boolean" },
-				"fontSize": { "type": "number", "minimum": 1 },
-				"align": { "type": "string", "enum": [ "left", "center", "right" ] },
-				"inheritFromLarger": { "type": "boolean" }
-			}
-		},
-		"AnimProps": {
-			"type": "object",
-			"additionalProperties": false,
-			"properties": {
-				"x": { "type": "number" },
-				"y": { "type": "number" },
-				"scale": { "type": "number" },
-				"rotate": { "type": "number" },
-				"opacity": { "type": "number", "minimum": 0, "maximum": 1 },
-				"skew": { "type": "number" },
-				"blur": { "type": "number", "minimum": 0 }
-			}
-		},
-		"Anim": {
-			"type": "object",
-			"additionalProperties": false,
-			"required": [ "from", "to", "duration", "delay", "easing" ],
-			"properties": {
-				"preset": { "type": "string" },
-				"from": { "$ref": "#/definitions/AnimProps" },
-				"to": { "$ref": "#/definitions/AnimProps" },
-				"duration": { "type": "number", "minimum": 0 },
-				"delay": { "type": "number", "minimum": 0 },
-				"easing": { "type": "string" },
-				"split": { "type": "string", "enum": [ "chars", "words", "lines" ] },
-				"stagger": { "type": "number", "minimum": 0 }
-			}
-		},
-		"Layer": {
-			"type": "object",
-			"additionalProperties": false,
-			"required": [
-				"id",
-				"name",
-				"type",
-				"locked",
-				"hidden",
-				"zIndex",
-				"timing",
-				"perDevice",
-				"style",
-				"content",
-				"animations"
-			],
-			"properties": {
-				"id": { "type": "string", "minLength": 1 },
-				"name": { "type": "string" },
-				"type": { "type": "string", "enum": [ "text", "image", "button", "shape", "video", "audio", "icon", "row", "group" ] },
-				"parentId": { "type": "string" },
-				"locked": { "type": "boolean" },
-				"hidden": { "type": "boolean" },
-				"zIndex": { "type": "integer" },
-				"timing": {
-					"type": "object",
-					"additionalProperties": false,
-					"required": [ "start", "end" ],
-					"properties": {
-						"start": { "type": "number", "minimum": 0 },
-						"end": { "type": "number", "minimum": 0 }
-					}
-				},
-				"perDevice": {
-					"type": "object",
-					"additionalProperties": false,
-					"required": [ "desktop" ],
-					"properties": {
-						"desktop": {
-							"allOf": [
-								{ "$ref": "#/definitions/DeviceBox" },
-								{ "required": [ "x", "y", "w", "h", "visible" ] }
-							]
-						},
-						"notebook": { "$ref": "#/definitions/DeviceBox" },
-						"tablet": { "$ref": "#/definitions/DeviceBox" },
-						"mobile": { "$ref": "#/definitions/DeviceBox" }
-					}
-				},
-				"style": {
-					"type": "object",
-					"additionalProperties": false,
-					"properties": {
-						"color": { "type": "string" },
-						"background": { "type": "string" },
-						"border": { "type": "string" },
-						"radius": { "type": "number", "minimum": 0 },
-						"shadow": { "type": "string" },
-						"opacity": { "type": "number", "minimum": 0, "maximum": 1 },
-						"fontFamily": { "type": "string" },
-						"fontWeight": { "type": "string" },
-						"lineHeight": { "type": "number", "minimum": 0 },
-						"letterSpacing": { "type": "number" },
-						"padding": { "type": "string" },
-						"objectFit": { "type": "string", "enum": [ "cover", "contain", "fill" ] },
-						"filter": { "type": "string" },
-						"customCss": { "type": "string" },
-						"customClass": { "type": "string" },
-						"customId": { "type": "string" }
-					}
-				},
-				"content": {
-					"type": "object",
-					"additionalProperties": false,
-					"properties": {
-						"html": { "type": "string" },
-						"text": { "type": "string" },
-						"src": { "type": "string" },
-						"alt": { "type": "string" },
-						"href": { "type": "string" },
-						"target": { "type": "string", "enum": [ "_self", "_blank" ] },
-						"icon": { "type": "string" },
-						"shape": { "type": "string", "enum": [ "rect", "ellipse", "polygon", "svg" ] },
-						"svgPath": { "type": "string" },
-						"columns": { "type": "integer", "minimum": 1 }
-					}
-				},
-				"animations": {
-					"type": "object",
-					"additionalProperties": false,
-					"required": [ "in", "out" ],
-					"properties": {
-						"in": { "$ref": "#/definitions/Anim" },
-						"out": { "$ref": "#/definitions/Anim" },
-						"loop": { "$ref": "#/definitions/Anim" },
-						"hover": { "$ref": "#/definitions/Anim" }
-					}
-				}
-			}
-		}
-	}
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://smartslide.local/schemas/smart-slide-doc-v1.json",
+  "title": "SmartSlideDoc",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "alias",
+    "title",
+    "createdAt",
+    "updatedAt",
+    "settings",
+    "slides",
+    "globalLayers",
+    "media"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "type": "integer", "minimum": 1 },
+    "id": { "type": ["integer", "string"] },
+    "alias": { "type": "string", "minLength": 1 },
+    "title": { "type": "string" },
+    "createdAt": { "type": "string" },
+    "updatedAt": { "type": "string" },
+    "settings": { "$ref": "#/definitions/ModuleSettings" },
+    "slides": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/Slide" }
+    },
+    "globalLayers": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/Layer" }
+    },
+    "media": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/MediaRef" }
+    }
+  },
+  "definitions": {
+    "DeviceKey": {
+      "type": "string",
+      "enum": ["widescreen", "desktop", "notebook", "tablet", "mobile"]
+    },
+    "DeviceConfig": {
+      "type": "object",
+      "required": ["enabled", "canvasWidth", "canvasHeight"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "canvasWidth": { "type": "number", "minimum": 1 },
+        "canvasHeight": { "type": "number", "minimum": 1 }
+      }
+    },
+    "Easing": {
+      "type": "string",
+      "pattern": "^(linear|((power[0-4]|quad|cubic|quart|quint|sine|expo|circ|back|elastic|bounce)(\\.(in|out|inOut))?)|custom:.+|cubic-bezier\\(.+\\))$"
+    },
+    "ModuleSettings": {
+      "type": "object",
+      "required": [
+        "kind",
+        "layoutMode",
+        "devices",
+        "sizeLimits",
+        "spacing",
+        "position",
+        "perspective3d",
+        "layerScaling",
+        "slideshow",
+        "progressBar",
+        "navigation",
+        "parallax",
+        "style",
+        "a11y",
+        "browserDevice",
+        "customCss",
+        "customJs",
+        "content_source"
+      ],
+      "properties": {
+        "kind": { "type": "string", "enum": ["slider", "carousel", "hero"] },
+        "layoutMode": {
+          "type": "string",
+          "enum": ["fixed", "responsive", "fullwidth", "fullheight", "fullscreen"]
+        },
+        "devices": {
+          "type": "object",
+          "required": ["desktop", "notebook", "tablet", "mobile"],
+          "properties": {
+            "widescreen": { "$ref": "#/definitions/DeviceConfig" },
+            "desktop": { "$ref": "#/definitions/DeviceConfig" },
+            "notebook": { "$ref": "#/definitions/DeviceConfig" },
+            "tablet": { "$ref": "#/definitions/DeviceConfig" },
+            "mobile": { "$ref": "#/definitions/DeviceConfig" }
+          }
+        },
+        "sizeLimits": {
+          "type": "object",
+          "properties": {
+            "maxWidth": { "type": "number", "minimum": 0 },
+            "maxHeight": { "type": "number", "minimum": 0 }
+          }
+        },
+        "spacing": { "type": "object" },
+        "position": { "type": "object" },
+        "perspective3d": { "type": "object" },
+        "layerScaling": {
+          "type": "string",
+          "enum": ["none", "proportional", "custom"]
+        },
+        "slideshow": { "type": "object" },
+        "progressBar": { "type": "object" },
+        "navigation": { "type": "object" },
+        "carousel": { "type": "object" },
+        "parallax": { "type": "object" },
+        "scrollTimeline": { "type": "object" },
+        "modal": { "type": "object" },
+        "style": { "type": "object" },
+        "a11y": { "type": "object" },
+        "browserDevice": { "type": "object" },
+        "customCss": { "type": "string" },
+        "customJs": { "type": "string" },
+        "content_source": {
+          "type": "string",
+          "enum": ["manual", "posts", "custom"]
+        }
+      }
+    },
+    "MediaRef": {
+      "type": "object",
+      "required": ["id", "url", "mime", "w", "h"],
+      "properties": {
+        "id": { "type": "integer" },
+        "url": { "type": "string" },
+        "mime": { "type": "string" },
+        "w": { "type": "number", "minimum": 0 },
+        "h": { "type": "number", "minimum": 0 },
+        "checksum": { "type": "string" }
+      }
+    },
+    "Sequence": {
+      "type": "object",
+      "required": ["id", "name", "kind", "previewFrom", "markers"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string" },
+        "kind": { "type": "string", "enum": ["enter", "exit", "custom"] },
+        "previewFrom": { "type": "string" },
+        "markers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "time", "label"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "time": { "type": "number", "minimum": 0 },
+              "label": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "Slide": {
+      "type": "object",
+      "required": ["id", "name", "duration", "background", "transition", "sequences", "layers"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string" },
+        "duration": { "type": "number", "minimum": 0 },
+        "background": {
+          "type": "object",
+          "required": ["type"],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["transparent", "color", "gradient", "image", "video"]
+            }
+          }
+        },
+        "transition": {
+          "type": "object",
+          "required": ["type", "duration", "easing"],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["fade", "slideLeft", "slideRight", "zoom", "crossfade", "webgl"]
+            },
+            "duration": { "type": "number", "minimum": 0 },
+            "easing": { "$ref": "#/definitions/Easing" }
+          }
+        },
+        "sequences": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/Sequence" }
+        },
+        "layers": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/Layer" }
+        }
+      }
+    },
+    "DeviceBox": {
+      "type": "object",
+      "required": ["x", "y", "w", "h", "visible"],
+      "properties": {
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "w": {
+          "oneOf": [
+            { "type": "number" },
+            { "type": "string", "const": "auto" }
+          ]
+        },
+        "h": {
+          "oneOf": [
+            { "type": "number" },
+            { "type": "string", "const": "auto" }
+          ]
+        },
+        "visible": { "type": "boolean" },
+        "rotate": { "type": "number" },
+        "fontSize": { "type": "number", "minimum": 1 },
+        "lineHeight": { "type": "number", "minimum": 0 },
+        "letterSpacing": { "type": "number" },
+        "align": { "type": "string", "enum": ["left", "center", "right", "justify"] },
+        "inheritFromLarger": { "type": "boolean" }
+      }
+    },
+    "DeviceBoxOverride": {
+      "type": "object",
+      "properties": {
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "w": {
+          "oneOf": [
+            { "type": "number" },
+            { "type": "string", "const": "auto" }
+          ]
+        },
+        "h": {
+          "oneOf": [
+            { "type": "number" },
+            { "type": "string", "const": "auto" }
+          ]
+        },
+        "visible": { "type": "boolean" },
+        "rotate": { "type": "number" },
+        "fontSize": { "type": "number", "minimum": 1 },
+        "lineHeight": { "type": "number", "minimum": 0 },
+        "letterSpacing": { "type": "number" },
+        "align": { "type": "string", "enum": ["left", "center", "right", "justify"] },
+        "inheritFromLarger": { "type": "boolean" }
+      }
+    },
+    "Keyframe": {
+      "type": "object",
+      "required": ["id", "values", "durationMs", "easing"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "values": { "type": "object" },
+        "durationMs": { "type": "number", "minimum": 0 },
+        "easing": { "$ref": "#/definitions/Easing" },
+        "splitTrack": { "type": "boolean" }
+      }
+    },
+    "Clip": {
+      "type": "object",
+      "required": ["id", "sequenceId", "facet", "startMs", "keyframes"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "sequenceId": { "type": "string", "minLength": 1 },
+        "facet": {
+          "type": "string",
+          "enum": [
+            "layer",
+            "background",
+            "mask",
+            "clip",
+            "splitChars",
+            "splitWords",
+            "splitLines",
+            "panZoom",
+            "wrapper",
+            "filter",
+            "webglEffect"
+          ]
+        },
+        "startMs": { "type": "number", "minimum": 0 },
+        "keyframes": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/definitions/Keyframe" }
+        },
+        "repeat": {
+          "type": "object",
+          "required": ["fromKf", "toKf", "count", "yoyo", "animateBack"],
+          "properties": {
+            "fromKf": { "type": "string", "minLength": 1 },
+            "toKf": { "type": "string", "minLength": 1 },
+            "count": { "type": "integer", "minimum": -1 },
+            "yoyo": { "type": "boolean" },
+            "animateBack": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "Action": {
+      "type": "object",
+      "required": ["id", "trigger", "type", "params"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "trigger": {
+          "type": "string",
+          "enum": ["click", "hover", "mouseenter", "mouseleave", "enter"]
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "link",
+            "nextSlide",
+            "prevSlide",
+            "goToSlide",
+            "toggleSlideshow",
+            "playSequence",
+            "submitForm",
+            "startCounter",
+            "openModal",
+            "closeModal",
+            "scrollTo"
+          ]
+        },
+        "params": { "type": "object" }
+      }
+    },
+    "Layer": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "type",
+        "editorHidden",
+        "editorLocked",
+        "positioning",
+        "perDevice",
+        "style",
+        "extraStyle",
+        "interaction",
+        "parallax",
+        "content",
+        "animation",
+        "actions"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string" },
+        "type": {
+          "type": "string",
+          "enum": [
+            "text",
+            "headline",
+            "button",
+            "image",
+            "shape",
+            "video",
+            "audio",
+            "icon",
+            "svg",
+            "row",
+            "column",
+            "group",
+            "counter",
+            "rating",
+            "formField",
+            "menu",
+            "effect"
+          ]
+        },
+        "parentId": { "type": "string" },
+        "editorHidden": { "type": "boolean" },
+        "editorLocked": { "type": "boolean" },
+        "positioning": { "type": "string", "enum": ["absolute", "relative"] },
+        "display": { "type": "string", "enum": ["block", "inline"] },
+        "lineBreakAfter": { "type": "boolean" },
+        "anchor": {
+          "type": "string",
+          "enum": ["tl", "tc", "tr", "ml", "mc", "mr", "bl", "bc", "br"]
+        },
+        "rowZone": { "type": "string", "enum": ["top", "middle", "bottom"] },
+        "columnWidth": { "type": "string" },
+        "columnAlign": { "type": "string", "enum": ["top", "center", "bottom"] },
+        "perDevice": {
+          "type": "object",
+          "required": ["desktop"],
+          "properties": {
+            "widescreen": { "$ref": "#/definitions/DeviceBoxOverride" },
+            "desktop": { "$ref": "#/definitions/DeviceBox" },
+            "notebook": { "$ref": "#/definitions/DeviceBoxOverride" },
+            "tablet": { "$ref": "#/definitions/DeviceBoxOverride" },
+            "mobile": { "$ref": "#/definitions/DeviceBoxOverride" }
+          }
+        },
+        "style": { "type": "object" },
+        "extraStyle": { "type": "object" },
+        "interaction": { "type": "object" },
+        "parallax": { "type": "object" },
+        "content": { "type": "object", "required": ["kind"] },
+        "animation": {
+          "type": "object",
+          "required": ["clips"],
+          "properties": {
+            "clips": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": { "$ref": "#/definitions/Clip" }
+              }
+            }
+          }
+        },
+        "actions": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/Action" }
+        }
+      }
+    }
+  }
 }
