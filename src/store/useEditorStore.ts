@@ -7,8 +7,10 @@ import {
 	type DeviceBox,
 	type DeviceKey,
 	type Layer,
+	type LayerTiming,
 	type ModuleSettings,
 	type Slide,
+	type SlideBackgroundAnimation,
 	type SmartSlideDoc,
 } from '../schema';
 import { AutosaveController, type SaveTransport } from './autosave';
@@ -37,8 +39,28 @@ import type {
 	EditorMode,
 	PanelState,
 	SaveStatus,
+	TimelineState,
 	TransactionSnapshot,
 } from './types';
+
+const DEFAULT_TIMELINE_STATE: TimelineState = {
+	zoom: 100,
+	scrollX: 0,
+	scrollY: 0,
+	snapEnabled: true,
+	rowHeight: 36,
+	selectedClipIds: [],
+	playbackRate: 1,
+	loop: false,
+	playSelectedOnly: false,
+	dockHeight: 220,
+	trackListWidth: 290,
+	marqueeMode: false,
+	timelineMode: 'edit',
+	filter: 'all',
+	search: '',
+	zoomBySlide: {},
+};
 
 const PANEL_STORAGE_KEY = 'smart_slide_panel_state_v1';
 
@@ -140,6 +162,7 @@ export interface EditorStoreState {
 	zoom: number | 'fit';
 	pan: { x: number; y: number };
 	panelState: PanelState;
+	timeline: TimelineState;
 	clipboard: ClipboardPayload | null;
 	history: HistoryState;
 	transaction: TransactionSnapshot | null;
@@ -211,6 +234,15 @@ export interface EditorStoreState {
 	saveNow: () => Promise< void >;
 	setSaveTransport: ( transport: SaveTransport ) => void;
 	setAutosaveEnabled: ( enabled: boolean ) => void;
+
+	// Timeline
+	setTimelineState: ( patch: Partial< TimelineState > ) => void;
+	selectClips: ( clipIds: string[], multi?: boolean ) => void;
+	clearClipSelection: () => void;
+	updateLayerTiming: ( layerId: string, updater: ( timing: LayerTiming ) => void, label?: string ) => void;
+	updateSlideBgAnimation: ( patch: Partial< SlideBackgroundAnimation > ) => void;
+	nudgeSelectedClips: ( deltaMs: number ) => void;
+	staggerSelectedClips: ( stepMs: number ) => void;
 }
 
 export const useEditorStore = create< EditorStoreState >( ( set, get ) => {
@@ -294,6 +326,7 @@ export const useEditorStore = create< EditorStoreState >( ( set, get ) => {
 		zoom: 'fit',
 		pan: { x: 0, y: 0 },
 		panelState: loadPersistedPanelState(),
+		timeline: DEFAULT_TIMELINE_STATE,
 		clipboard: null,
 		history: createEmptyHistory(),
 		transaction: null,
@@ -1063,6 +1096,132 @@ export const useEditorStore = create< EditorStoreState >( ( set, get ) => {
 				autosaveController.cancel();
 			}
 			set( { autosaveEnabled: enabled } );
+		},
+
+		setTimelineState: ( patch ) =>
+			set( ( state ) => {
+				const next: TimelineState = { ...state.timeline, ...patch };
+				if ( patch.zoom !== undefined ) {
+					next.zoom = Math.min( 800, Math.max( 20, patch.zoom ) );
+					next.zoomBySlide = {
+						...state.timeline.zoomBySlide,
+						[ state.activeSlideId ]: next.zoom,
+					};
+				}
+				if ( patch.dockHeight !== undefined ) {
+					next.dockHeight = Math.max( 120, patch.dockHeight );
+				}
+				return { timeline: next };
+			} ),
+
+		selectClips: ( clipIds, multi = false ) =>
+			set( ( state ) => {
+				if ( ! multi ) {
+					return { timeline: { ...state.timeline, selectedClipIds: Array.from( new Set( clipIds ) ) } };
+				}
+				const existing = new Set( state.timeline.selectedClipIds );
+				for ( const id of clipIds ) {
+					if ( existing.has( id ) ) existing.delete( id );
+					else existing.add( id );
+				}
+				return { timeline: { ...state.timeline, selectedClipIds: Array.from( existing ) } };
+			} ),
+
+		clearClipSelection: () =>
+			set( ( state ) => ( {
+				timeline: { ...state.timeline, selectedClipIds: [] },
+			} ) ),
+
+		updateLayerTiming: ( layerId, updater, label = 'Update layer timing' ) => {
+			const state = get();
+			mutateDoc( label, ( draft ) => {
+				const layers = getActiveLayerArray(
+					draft,
+					state.activeSlideId,
+					state.editingGlobalLayers
+				);
+				const target = layers?.find( ( l ) => l.id === layerId );
+				if ( ! target ) return;
+				if ( ! target.timing ) {
+					target.timing = {
+						enter: { startMs: 0, durationMs: 300, easing: 'power2.out' },
+						holdUntilMs: 'slideEnd',
+					};
+				}
+				updater( target.timing );
+			} );
+		},
+
+		updateSlideBgAnimation: ( patch ) => {
+			const state = get();
+			mutateDoc( 'Update slide background animation', ( draft ) => {
+				const slide = draft.slides.find( ( s ) => s.id === state.activeSlideId );
+				if ( ! slide ) return;
+				const current = slide.backgroundAnimation ?? {
+					startMs: 0,
+					durationMs: 1000,
+					easing: 'power2.out',
+				};
+				slide.backgroundAnimation = { ...current, ...patch };
+			} );
+		},
+
+		nudgeSelectedClips: ( deltaMs ) => {
+			const state = get();
+			const selectedLayerIds = state.selection;
+			if ( selectedLayerIds.length === 0 ) return;
+			const seqId = state.activeSequenceId;
+			mutateDoc( 'Nudge clips', ( draft ) => {
+				const layers = getActiveLayerArray(
+					draft,
+					state.activeSlideId,
+					state.editingGlobalLayers
+				);
+				if ( ! layers ) return;
+				for ( const layer of layers ) {
+					if ( ! selectedLayerIds.includes( layer.id ) ) continue;
+					if ( layer.timing?.enter && seqId === 'enter' ) {
+						layer.timing.enter.startMs = Math.max( 0, layer.timing.enter.startMs + deltaMs );
+					}
+					const clips = layer.animation.clips[ seqId ];
+					if ( clips ) {
+						for ( const clip of clips ) {
+							clip.startMs = Math.max( 0, clip.startMs + deltaMs );
+						}
+					}
+				}
+			} );
+		},
+
+		staggerSelectedClips: ( stepMs ) => {
+			const state = get();
+			const selectedLayerIds = state.selection;
+			if ( selectedLayerIds.length < 2 ) return;
+			const seqId = state.activeSequenceId;
+			mutateDoc( 'Stagger clips', ( draft ) => {
+				const layers = getActiveLayerArray(
+					draft,
+					state.activeSlideId,
+					state.editingGlobalLayers
+				);
+				if ( ! layers ) return;
+				let idx = 0;
+				for ( const id of selectedLayerIds ) {
+					const layer = layers.find( ( l ) => l.id === id );
+					if ( ! layer ) continue;
+					const offset = idx * stepMs;
+					if ( layer.timing?.enter && seqId === 'enter' ) {
+						layer.timing.enter.startMs = Math.max( 0, offset );
+					}
+					const clips = layer.animation.clips[ seqId ];
+					if ( clips ) {
+						for ( const clip of clips ) {
+							clip.startMs = Math.max( 0, offset );
+						}
+					}
+					idx += 1;
+				}
+			} );
 		},
 	};
 } );

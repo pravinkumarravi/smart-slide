@@ -36,6 +36,7 @@ export const SAMPLE_HERO_DOC: SmartSlideDoc = {
 			name: 'Hero Slide',
 			duration: 6000,
 			background: { type: 'gradient', gradient: 'linear-gradient(135deg, #0f172a, #1e293b)' },
+			backgroundAnimation: { startMs: 0, durationMs: 1000, easing: 'power2.out' },
 			transition: { type: 'fade', duration: 600, easing: 'power2.out' },
 			sequences: createDefaultSequences(),
 			layers: [
@@ -150,6 +151,7 @@ export const SAMPLE_LAYOUT_DOC: SmartSlideDoc = {
 			name: 'Row Layout Slide',
 			duration: 7000,
 			background: { type: 'color', color: '#0b1120' },
+			backgroundAnimation: { startMs: 0, durationMs: 1000, easing: 'power2.out' },
 			transition: { type: 'slideLeft', duration: 700, easing: 'expo.out' },
 			sequences: [
 				...createDefaultSequences(),

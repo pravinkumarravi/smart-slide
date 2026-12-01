@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Timeline Phase A: Schema v2, Store Slice & Pure Helpers
+- Bumped `CURRENT_SCHEMA_VERSION` to `2` with `LayerTiming` (`enter`, `holdUntilMs`, `exit`, `loop`, `hover`) and `SlideBackgroundAnimation` (`startMs`, `durationMs`, `easing`) plus `migrateV1ToV2` in `src/schema/migrate.ts`.
+- Added `timeline` state slice (`zoom`, `scrollX`, `scrollY`, `snapEnabled`, `rowHeight`, `selectedClipIds`, `playbackRate`, `loop`, `playSelectedOnly`, `dockHeight`, `trackListWidth`, `marqueeMode`, `timelineMode`, `filter`, `search`, `zoomBySlide`) and timeline actions in `src/store/useEditorStore.ts`.
+- Added pure helpers (`timeToPx`, `pxToTime`, `formatTimecode`, `generateTicks`, `resolveSnap`, `clampEnterExitSegments`, `timingToClips`, `clipsToTiming`) in `src/admin/components/timeline/timelineMath.ts` and 8 unit tests in `tests/timelineHelpers.test.ts`.
+
 ### Phase 2: State Management (`src/store/`)
 - Added Zustand + Immer patch store in `src/store/useEditorStore.ts` with zero `any` types.
 - Added 100-step undo/redo (`src/store/history.ts`) and grouped drag transactions (`beginTransaction` / `commitTransaction` / `cancelTransaction`).

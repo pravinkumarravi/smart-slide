@@ -71,3 +71,26 @@ export interface PersistedBoxUpdate {
 	device: DeviceKey;
 	patch: Partial< DeviceBox >;
 }
+
+export type TimelineMode = 'edit' | 'preview-loop';
+export type TimelineFilter = 'all' | 'selected' | 'animated';
+export type PlaybackRate = 0.25 | 0.5 | 1 | 2;
+
+export interface TimelineState {
+	zoom: number; // px per second (default 100)
+	scrollX: number;
+	scrollY: number;
+	snapEnabled: boolean;
+	rowHeight: 28 | 36;
+	selectedClipIds: string[];
+	playbackRate: PlaybackRate;
+	loop: boolean;
+	playSelectedOnly: boolean;
+	dockHeight: number;
+	trackListWidth: number;
+	marqueeMode: boolean;
+	timelineMode: TimelineMode;
+	filter: TimelineFilter;
+	search: string;
+	zoomBySlide: Record< string, number >;
+}

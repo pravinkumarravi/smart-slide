@@ -30,3 +30,6 @@ Single source of truth for `SmartSlideDoc` (`schemaVersion: 1`) with full `Modul
 
 ### Phase 2: State Management (`src/store/`)
 Zustand + Immer patch store (`useEditorStore`) with 100-step undo/redo, grouped drag transactions (`beginTransaction`/`commitTransaction`), layer/slide/container/alignment/distribution/arrangement actions, typed clipboard (whole layers & 10 single aspects), persisted panel layout, and debounced 2s REST autosave (`tests/store.test.ts`).
+
+### Timeline Phase A: Schema v2, Store Timeline Slice & Pure Helpers
+Extended `SmartSlideDoc` to `schemaVersion: 2` (`LayerTiming` enter/hold/exit segments + `SlideBackgroundAnimation` + `v1 -> v2` migration), added `timeline` state slice & clip/timing actions to `useEditorStore`, and added pure unit-tested timeline math helpers in `src/admin/components/timeline/timelineMath.ts` (`tests/timelineHelpers.test.ts`).

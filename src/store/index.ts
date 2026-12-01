@@ -12,5 +12,9 @@ export type {
 	EditorMode,
 	PanelState,
 	PatchEntry,
+	PlaybackRate,
 	SaveStatus,
+	TimelineFilter,
+	TimelineMode,
+	TimelineState,
 } from './types';

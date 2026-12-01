@@ -1,10 +1,10 @@
 import {
 	CURRENT_SCHEMA_VERSION,
 	type Clip,
-	type DeviceKey,
 	type Easing,
 	type Layer,
 	type LayerContent,
+	type LayerTiming,
 	type LayerType,
 	type MediaRef,
 	type ModuleSettings,
@@ -281,7 +281,7 @@ function migrateV0ToV1( raw: RawRecord ): SmartSlideDoc {
 		} ) );
 
 	return {
-		schemaVersion: CURRENT_SCHEMA_VERSION,
+		schemaVersion: 1,
 		id: typeof raw.id === 'number' || typeof raw.id === 'string' ? raw.id : 0,
 		alias: asString( raw.alias, 'untitled-slider' ),
 		title: asString( raw.title, 'Untitled Slider' ),
@@ -294,10 +294,83 @@ function migrateV0ToV1( raw: RawRecord ): SmartSlideDoc {
 	};
 }
 
+function deriveLayerTimingFromClips( layer: Layer, slideDuration: number ): LayerTiming {
+	const enterClips = layer.animation?.clips?.enter ?? [];
+	const exitClips = layer.animation?.clips?.exit ?? [];
+	const enterClip = enterClips[ 0 ];
+	const exitClip = exitClips[ 0 ];
+
+	const enterDur = enterClip
+		? Math.max(
+				50,
+				enterClip.keyframes.reduce( ( sum, kf ) => sum + kf.durationMs, 0 ) || 300
+		  )
+		: 300;
+	const enterLastKf = enterClip?.keyframes[ enterClip.keyframes.length - 1 ];
+
+	const exitDur = exitClip
+		? Math.max(
+				50,
+				exitClip.keyframes.reduce( ( sum, kf ) => sum + kf.durationMs, 0 ) || 300
+		  )
+		: undefined;
+	const exitLastKf = exitClip?.keyframes[ exitClip.keyframes.length - 1 ];
+
+	const timing: LayerTiming = {
+		enter: {
+			startMs: enterClip ? enterClip.startMs : 0,
+			durationMs: enterDur,
+			easing: enterLastKf?.easing ?? 'power2.out',
+		},
+		holdUntilMs: exitClip ? Math.max( 0, exitClip.startMs ) : 'slideEnd',
+	};
+
+	if ( exitClip && exitDur !== undefined ) {
+		timing.exit = {
+			durationMs: exitDur,
+			easing: exitLastKf?.easing ?? 'power2.in',
+		};
+		if ( typeof timing.holdUntilMs === 'number' && timing.holdUntilMs > slideDuration ) {
+			timing.holdUntilMs = Math.max( 0, slideDuration - exitDur );
+		}
+	}
+
+	return timing;
+}
+
+function migrateV1ToV2( raw: RawRecord ): SmartSlideDoc {
+	const doc = raw as unknown as SmartSlideDoc;
+	const slides: Slide[] = ( doc.slides ?? [] ).map( ( slide ) => ( {
+		...slide,
+		backgroundAnimation: slide.backgroundAnimation ?? {
+			startMs: 0,
+			durationMs: slide.transition?.duration ?? 1000,
+			easing: slide.transition?.easing ?? 'power2.out',
+		},
+		layers: ( slide.layers ?? [] ).map( ( layer ) => ( {
+			...layer,
+			timing: layer.timing ?? deriveLayerTimingFromClips( layer, slide.duration ),
+		} ) ),
+	} ) );
+
+	const globalLayers: Layer[] = ( doc.globalLayers ?? [] ).map( ( layer ) => ( {
+		...layer,
+		timing: layer.timing ?? deriveLayerTimingFromClips( layer, 6000 ),
+	} ) );
+
+	return {
+		...doc,
+		schemaVersion: 2,
+		slides,
+		globalLayers,
+	};
+}
+
 type MigrationFn = ( doc: RawRecord ) => SmartSlideDoc;
 
 const MIGRATIONS: Record< number, MigrationFn > = {
 	0: migrateV0ToV1,
+	1: migrateV1ToV2,
 };
 
 /**

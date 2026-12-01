@@ -13,7 +13,7 @@
  * - Canvas size: the design-area size per device
  */
 
-export const CURRENT_SCHEMA_VERSION = 1 as const;
+export const CURRENT_SCHEMA_VERSION = 2 as const;
 
 export type DeviceKey = 'widescreen' | 'desktop' | 'notebook' | 'tablet' | 'mobile';
 
@@ -498,6 +498,27 @@ export interface LayerAnimation {
 	clips: Record< string, Clip[] >;
 }
 
+export interface LayerTimingSegment {
+	startMs?: number;
+	durationMs: number;
+	easing: Easing;
+	presetId?: string;
+}
+
+export interface LayerTiming {
+	enter?: LayerTimingSegment & { startMs: number };
+	holdUntilMs?: number | 'slideEnd';
+	exit?: LayerTimingSegment;
+	loop?: Clip;
+	hover?: Clip;
+}
+
+export interface SlideBackgroundAnimation {
+	startMs: number;
+	durationMs: number;
+	easing: Easing;
+}
+
 export type ActionTrigger = 'click' | 'hover' | 'mouseenter' | 'mouseleave' | 'enter';
 
 export type ActionType =
@@ -541,6 +562,7 @@ export interface Layer {
 	parallax: LayerParallax;
 	content: LayerContent;
 	animation: LayerAnimation;
+	timing?: LayerTiming;
 	actions: Action[];
 }
 
@@ -549,6 +571,7 @@ export interface Slide {
 	name: string;
 	duration: number;
 	background: SlideBackground;
+	backgroundAnimation?: SlideBackgroundAnimation;
 	transition: SlideTransition;
 	sequences: Sequence[];
 	layers: Layer[];

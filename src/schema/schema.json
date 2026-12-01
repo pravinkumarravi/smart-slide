@@ -177,6 +177,15 @@
             }
           }
         },
+        "backgroundAnimation": {
+          "type": "object",
+          "required": ["startMs", "durationMs", "easing"],
+          "properties": {
+            "startMs": { "type": "number", "minimum": 0 },
+            "durationMs": { "type": "number", "minimum": 0 },
+            "easing": { "$ref": "#/definitions/Easing" }
+          }
+        },
         "transition": {
           "type": "object",
           "required": ["type", "duration", "easing"],
@@ -415,6 +424,38 @@
                 "items": { "$ref": "#/definitions/Clip" }
               }
             }
+          }
+        },
+        "timing": {
+          "type": "object",
+          "properties": {
+            "enter": {
+              "type": "object",
+              "required": ["startMs", "durationMs", "easing"],
+              "properties": {
+                "startMs": { "type": "number", "minimum": 0 },
+                "durationMs": { "type": "number", "minimum": 50 },
+                "easing": { "$ref": "#/definitions/Easing" },
+                "presetId": { "type": "string" }
+              }
+            },
+            "holdUntilMs": {
+              "oneOf": [
+                { "type": "number", "minimum": 0 },
+                { "type": "string", "const": "slideEnd" }
+              ]
+            },
+            "exit": {
+              "type": "object",
+              "required": ["durationMs", "easing"],
+              "properties": {
+                "durationMs": { "type": "number", "minimum": 50 },
+                "easing": { "$ref": "#/definitions/Easing" },
+                "presetId": { "type": "string" }
+              }
+            },
+            "loop": { "$ref": "#/definitions/Clip" },
+            "hover": { "$ref": "#/definitions/Clip" }
           }
         },
         "actions": {
