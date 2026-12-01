@@ -60,6 +60,7 @@ export default function BuilderStage( {
 	const tooltipRef = useRef<HTMLDivElement | null>( null );
 	const dragRef = useRef<DragState | null>( null );
 	const rafRef = useRef<number | null>( null );
+	const justDraggedRef = useRef<boolean>( false );
 
 	// Draw RevSlider #ruler_top_offset, #ruler_left_offset, and #gridcanvas
 	const drawRulersAndGrid = useCallback( () => {
@@ -317,14 +318,18 @@ export default function BuilderStage( {
 		};
 	};
 
-	const onPointerUp = () => {
+	const onPointerUp = ( e?: PointerEvent<HTMLElement> ) => {
 		const d = dragRef.current;
 		if ( ! d ) return;
+		if ( e && typeof d.el.hasPointerCapture === 'function' && d.el.hasPointerCapture( e.pointerId ) ) {
+			d.el.releasePointerCapture( e.pointerId );
+		}
 		d.el.style.transform = '';
 		if ( tooltipRef.current ) tooltipRef.current.style.display = 'none';
 		if ( horDistRef.current ) horDistRef.current.style.display = 'none';
 		if ( verDistRef.current ) verDistRef.current.style.display = 'none';
 		if ( d.dx !== 0 || d.dy !== 0 ) {
+			justDraggedRef.current = true;
 			if ( d.mode === 'resize' ) {
 				if ( d.layer.type === 'text' || d.layer.type === 'button' || d.layer.type === 'svg' ) {
 					onResizeLayer( d.idx, { fontSize: Math.max( 10, Math.round( d.origFontSize + d.dy * 0.5 ) ) } );
@@ -341,8 +346,22 @@ export default function BuilderStage( {
 		dragRef.current = null;
 	};
 
+	const onWrapperClick = () => {
+		if ( justDraggedRef.current ) {
+			justDraggedRef.current = false;
+			return;
+		}
+		onDeselect();
+	};
+
 	return (
-		<div id="rev_builder_wrapper" onPointerMove={ onStagePointerMove } onClick={ onDeselect }>
+		<div
+			id="rev_builder_wrapper"
+			onPointerMove={ onStagePointerMove }
+			onPointerUp={ onPointerUp }
+			onPointerCancel={ onPointerUp }
+			onClick={ onWrapperClick }
+		>
 			<div id="ruler_left_top_cover" />
 			<div id="ruler_top"><canvas ref={ hRulerRef } id="ruler_top_offset" /></div>
 			<div id="ruler_left"><canvas ref={ vRulerRef } id="ruler_left_offset" /></div>
@@ -400,10 +419,11 @@ export default function BuilderStage( {
 													style={ style }
 													onPointerDown={ ( e ) => onPointerDown( e, idx, layer ) }
 													onPointerUp={ onPointerUp }
+													onPointerCancel={ onPointerUp }
 													onClick={ ( e ) => e.stopPropagation() }
 												>
 													{ layer.type === 'image' ? (
-														<img src={ layer.src || '' } alt={ layer.alias || '' } style={ { maxWidth: 280 } } />
+														<img src={ layer.src || '' } alt={ layer.alias || '' } draggable={ false } style={ { maxWidth: 280 } } />
 													) : layer.type === 'video' ? (
 														<div style={ { padding: '12px 18px', background: 'rgba(0,0,0,0.65)', borderRadius: 6 } }>▶ Video: { layer.alias }</div>
 													) : layer.type === 'audio' ? (
