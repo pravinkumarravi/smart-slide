@@ -1,3 +1,4 @@
+import { useEffect, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import type { DeviceKey, DeviceSize, Layer, LayerType, Slide } from '../../types/smart-slide';
 import type { InspectorTab } from './BuilderInspector';
@@ -50,6 +51,15 @@ export default function BuilderToolbar( props: BuilderToolbarProps ) {
 		canRedo,
 	} = props;
 
+	const [ wpMenuOpen, setWpMenuOpen ] = useState( false );
+
+	useEffect( () => {
+		document.body.classList.toggle( 'ss-wp-menu-open', wpMenuOpen );
+		return () => {
+			document.body.classList.remove( 'ss-wp-menu-open' );
+		};
+	}, [ wpMenuOpen ] );
+
 	const deviceIcon =
 		device === 'n'
 			? 'laptop'
@@ -61,9 +71,17 @@ export default function BuilderToolbar( props: BuilderToolbarProps ) {
 
 	return (
 		<div id="main_hor_toolbar">
-			<div id="rb_editor_logo" title="WordPress">
+			<button
+				type="button"
+				id="rb_editor_logo"
+				className={ wpMenuOpen ? 'is-active' : '' }
+				onClick={ () => setWpMenuOpen( ( v ) => ! v ) }
+				aria-label={ __( 'Toggle WordPress side menu', 'smart-slide' ) }
+				aria-expanded={ wpMenuOpen }
+				title={ __( 'Toggle WordPress side menu', 'smart-slide' ) }
+			>
 				<span className="dashicons dashicons-wordpress-alt" />
-			</div>
+			</button>
 
 			<button type="button" className="toolbar_btn" onClick={ props.onBack }>
 				<i className="material-icons">view_module</i>

@@ -11,6 +11,29 @@ body.ss-builder-mode #wpfooter {
 	display: none !important;
 }
 
+body.ss-builder-mode.ss-wp-menu-open #adminmenumain,
+body.ss-builder-mode.ss-wp-menu-open #adminmenuback,
+body.ss-builder-mode.ss-wp-menu-open #adminmenuwrap {
+	display: block !important;
+	z-index: 100001 !important;
+}
+
+body.ss-builder-mode.ss-wp-menu-open #adminmenuwrap {
+	position: fixed !important;
+	top: 0 !important;
+	bottom: 0 !important;
+	left: 0 !important;
+	overflow-y: auto !important;
+}
+
+body.ss-builder-mode.ss-wp-menu-open #wpcontent {
+	margin-left: 160px !important;
+}
+
+body.ss-builder-mode.ss-wp-menu-open.folded #wpcontent {
+	margin-left: 36px !important;
+}
+
 body.ss-builder-mode #wpcontent,
 body.ss-builder-mode #wpbody-content {
 	margin-left: 0 !important;
@@ -605,7 +628,16 @@ body.ss-builder-mode {
 	display: flex;
 	align-items: center;
 	justify-content: center;
+	border: 0;
 	border-right: 1px solid #202224;
+	padding: 0;
+	cursor: pointer;
+}
+
+#rb_editor_logo:hover,
+#rb_editor_logo.is-active {
+	background: #3f434a;
+	color: #ffffff;
 }
 
 #rb_editor_logo .dashicons {
