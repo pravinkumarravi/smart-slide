@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Phase 2: State Management (`src/store/`)
+- Added Zustand + Immer patch store in `src/store/useEditorStore.ts` with zero `any` types.
+- Added 100-step undo/redo (`src/store/history.ts`) and grouped drag transactions (`beginTransaction` / `commitTransaction` / `cancelTransaction`).
+- Added layer, slide, container (`groupLayers`, `ungroupLayer`, `nestLayer`, `unnestLayer`), alignment (6 modes), distribution (2 axes), arrangement (`row` | `column` | `grid`), timeline sync (`startAtSameTime`), edit-only lock/hide, and typed clipboard (`src/store/clipboard.ts`).
+- Added debounced 2s REST autosave (`src/store/autosave.ts`) and 10 store unit tests in `tests/store.test.ts`.
+
 ### Phase 1: Document Schema (`src/schema/`)
 - Added `SmartSlideDoc` (`schemaVersion: 1`) TypeScript types in `src/schema/types.ts` with `ModuleSettings`, `globalLayers`, `Slide`, `Sequence`, 17 `Layer` types, `Clip`, `Facet`, `Keyframe`, `Easing`, `Action`, and `resolveDeviceBox()` breakpoint inheritance.
 - Added Draft-07 JSON Schema in `src/schema/schema.json` and `validateDoc()` (Ajv + tree/cycle/clip/repeat semantic checks) in `src/schema/validate.ts`.

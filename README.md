@@ -27,3 +27,6 @@ GNU General Public License v2.0 or later ([GPL-2.0-or-later](https://www.gnu.org
 
 ### Phase 1: Document Schema (`src/schema/`)
 Single source of truth for `SmartSlideDoc` (`schemaVersion: 1`) with full `ModuleSettings`, `globalLayers`, `Sequence`/`Clip`/`Facet`/`Keyframe`/`Easing`/`Action` types, JSON Schema (`src/schema/schema.json`), Ajv + semantic validation (`validateDoc()`), versioned migrations (`migrateDoc()`), breakpoint inheritance (`resolveDeviceBox()`), sample fixtures, and 16 Jest unit tests (`npm test`).
+
+### Phase 2: State Management (`src/store/`)
+Zustand + Immer patch store (`useEditorStore`) with 100-step undo/redo, grouped drag transactions (`beginTransaction`/`commitTransaction`), layer/slide/container/alignment/distribution/arrangement actions, typed clipboard (whole layers & 10 single aspects), persisted panel layout, and debounced 2s REST autosave (`tests/store.test.ts`).
