@@ -33,3 +33,6 @@ Zustand + Immer patch store (`useEditorStore`) with 100-step undo/redo, grouped 
 
 ### Timeline Phase A: Schema v2, Store Timeline Slice & Pure Helpers
 Extended `SmartSlideDoc` to `schemaVersion: 2` (`LayerTiming` enter/hold/exit segments + `SlideBackgroundAnimation` + `v1 -> v2` migration), added `timeline` state slice & clip/timing actions to `useEditorStore`, and added pure unit-tested timeline math helpers in `src/admin/components/timeline/timelineMath.ts` (`tests/timelineHelpers.test.ts`).
+
+### Timeline Phase B: Dock Shell, Toolbar, Ruler & Playhead
+Added `<TimelineDock>`, `<TimelineToolbar>` (7-tool cluster, timing/speed popover, `Edit`/`Preview-loop` chip, filter/search, zoom/collapse), `<TimeRuler>` (adaptive ticks, click-to-jump, slide-end marker), `<Playhead>` (Pointer Events + rAF drag with `MM:SS:CS` flag), and scoped `ss-tl-*` CSS with `--ss-tl-*` dark/light tokens & `prefers-reduced-motion` (`src/admin/components/timeline/`).

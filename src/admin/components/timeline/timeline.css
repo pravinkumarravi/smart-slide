@@ -1,0 +1,405 @@
+/* Smart Slide Timeline Dock — Scoped ss-tl-* styles & theme tokens */
+
+.ss-tl-dock {
+	--ss-tl-bg: #161922;
+	--ss-tl-surface: #1e222e;
+	--ss-tl-lane: #191d28;
+	--ss-tl-lane-alt: #1d212e;
+	--ss-tl-border: #2c3244;
+	--ss-tl-text: #e2e8f0;
+	--ss-tl-muted: #94a3b8;
+	--ss-tl-accent: #3b82f6;
+	--ss-tl-clip: #475569;
+	--ss-tl-clip-selected: #2563eb;
+	--ss-tl-playhead: #f59e0b;
+	--ss-tl-grid: rgba(148, 163, 184, 0.14);
+
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	background: var(--ss-tl-bg);
+	color: var(--ss-tl-text);
+	border-top: 1px solid var(--ss-tl-border);
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	font-size: 12px;
+	user-select: none;
+	box-sizing: border-box;
+	overflow: hidden;
+}
+
+.ss-tl-dock.ss-tl-light,
+[data-ss-theme="light"] .ss-tl-dock {
+	--ss-tl-bg: #f8fafc;
+	--ss-tl-surface: #ffffff;
+	--ss-tl-lane: #f1f5f9;
+	--ss-tl-lane-alt: #e2e8f0;
+	--ss-tl-border: #cbd5e1;
+	--ss-tl-text: #0f172a;
+	--ss-tl-muted: #475569;
+	--ss-tl-accent: #2563eb;
+	--ss-tl-clip: #94a3b8;
+	--ss-tl-clip-selected: #1d4ed8;
+	--ss-tl-playhead: #d97706;
+	--ss-tl-grid: rgba(15, 23, 42, 0.1);
+}
+
+.ss-tl-dock *,
+.ss-tl-dock *::before,
+.ss-tl-dock *::after {
+	box-sizing: border-box;
+}
+
+/* Top edge resize handle */
+.ss-tl-resize-top {
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	height: 5px;
+	cursor: ns-resize;
+	z-index: 30;
+	background: transparent;
+}
+
+.ss-tl-resize-top:hover,
+.ss-tl-resize-top.is-dragging {
+	background: var(--ss-tl-accent);
+}
+
+/* Toolbar row (~34px) */
+.ss-tl-toolbar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	height: 34px;
+	min-height: 34px;
+	padding: 0 8px;
+	background: var(--ss-tl-surface);
+	border-bottom: 1px solid var(--ss-tl-border);
+}
+
+.ss-tl-toolbar-group {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	position: relative;
+}
+
+.ss-tl-icon-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 26px;
+	height: 24px;
+	padding: 0;
+	border: 1px solid transparent;
+	border-radius: 4px;
+	background: transparent;
+	color: var(--ss-tl-muted);
+	cursor: pointer;
+}
+
+.ss-tl-icon-btn:hover {
+	color: var(--ss-tl-text);
+	background: rgba(148, 163, 184, 0.12);
+}
+
+.ss-tl-icon-btn.is-active {
+	color: #ffffff;
+	background: var(--ss-tl-accent);
+}
+
+.ss-tl-icon-btn:focus-visible,
+.ss-tl-chip-btn:focus-visible,
+.ss-tl-select:focus-visible,
+.ss-tl-search:focus-visible {
+	outline: 2px solid var(--ss-tl-accent);
+	outline-offset: 1px;
+}
+
+.ss-tl-chip-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	height: 22px;
+	padding: 0 8px;
+	border: 1px solid var(--ss-tl-border);
+	border-radius: 4px;
+	background: var(--ss-tl-bg);
+	color: var(--ss-tl-text);
+	font-size: 11px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.ss-tl-chip-btn.is-preview {
+	border-color: var(--ss-tl-playhead);
+	color: var(--ss-tl-playhead);
+}
+
+.ss-tl-select,
+.ss-tl-search {
+	height: 22px;
+	padding: 0 6px;
+	border: 1px solid var(--ss-tl-border);
+	border-radius: 4px;
+	background: var(--ss-tl-bg);
+	color: var(--ss-tl-text);
+	font-size: 11px;
+}
+
+.ss-tl-search {
+	width: 110px;
+}
+
+.ss-tl-popover {
+	position: absolute;
+	top: 30px;
+	left: 0;
+	z-index: 50;
+	min-width: 210px;
+	padding: 8px;
+	background: var(--ss-tl-surface);
+	border: 1px solid var(--ss-tl-border);
+	border-radius: 6px;
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.ss-tl-popover-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.ss-tl-popover-action {
+	width: 100%;
+	text-align: left;
+	padding: 4px 8px;
+	border: 1px solid var(--ss-tl-border);
+	border-radius: 4px;
+	background: var(--ss-tl-bg);
+	color: var(--ss-tl-text);
+	font-size: 11px;
+	cursor: pointer;
+}
+
+.ss-tl-popover-action:hover {
+	border-color: var(--ss-tl-accent);
+}
+
+/* Main split body: sticky track list + scrollable ruler/lanes */
+.ss-tl-body {
+	position: relative;
+	display: flex;
+	flex: 1;
+	min-height: 0;
+	overflow: hidden;
+}
+
+.ss-tl-sidebar {
+	position: relative;
+	flex-shrink: 0;
+	display: flex;
+	flex-direction: column;
+	background: var(--ss-tl-surface);
+	border-right: 1px solid var(--ss-tl-border);
+	z-index: 10;
+}
+
+.ss-tl-sidebar-header {
+	height: 26px;
+	min-height: 26px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 0 10px;
+	border-bottom: 1px solid var(--ss-tl-border);
+	font-size: 11px;
+	font-weight: 600;
+	color: var(--ss-tl-muted);
+}
+
+.ss-tl-sidebar-resize {
+	position: absolute;
+	top: 0;
+	right: -3px;
+	bottom: 0;
+	width: 6px;
+	cursor: ew-resize;
+	z-index: 20;
+}
+
+.ss-tl-sidebar-resize:hover {
+	background: var(--ss-tl-accent);
+}
+
+.ss-tl-viewport {
+	position: relative;
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	overflow: auto;
+	background: var(--ss-tl-lane);
+}
+
+/* Sticky ruler */
+.ss-tl-ruler {
+	position: sticky;
+	top: 0;
+	height: 26px;
+	min-height: 26px;
+	background: var(--ss-tl-surface);
+	border-bottom: 1px solid var(--ss-tl-border);
+	z-index: 15;
+	cursor: pointer;
+}
+
+.ss-tl-tick {
+	position: absolute;
+	bottom: 0;
+	width: 1px;
+	background: var(--ss-tl-border);
+	pointer-events: none;
+}
+
+.ss-tl-tick.is-major {
+	height: 12px;
+	background: var(--ss-tl-muted);
+}
+
+.ss-tl-tick.is-minor {
+	height: 6px;
+}
+
+.ss-tl-tick-label {
+	position: absolute;
+	top: 2px;
+	left: 3px;
+	font-size: 10px;
+	color: var(--ss-tl-muted);
+	white-space: nowrap;
+	pointer-events: none;
+}
+
+.ss-tl-slide-end-marker {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	width: 2px;
+	background: #ef4444;
+	pointer-events: none;
+	z-index: 14;
+}
+
+/* Playhead flag + dashed vertical line */
+.ss-tl-playhead {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	width: 0;
+	z-index: 25;
+	pointer-events: none;
+}
+
+.ss-tl-playhead-flag {
+	position: absolute;
+	top: 2px;
+	transform: translateX(-50%);
+	padding: 1px 6px;
+	border-radius: 3px;
+	background: var(--ss-tl-playhead);
+	color: #0f172a;
+	font-size: 10px;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	cursor: ew-resize;
+	pointer-events: auto;
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.ss-tl-playhead-line {
+	position: absolute;
+	top: 24px;
+	bottom: 0;
+	left: 0;
+	width: 0;
+	border-left: 1px dashed var(--ss-tl-playhead);
+	pointer-events: none;
+}
+
+.ss-tl-ghost-playhead {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	width: 1px;
+	background: rgba(148, 163, 184, 0.45);
+	pointer-events: none;
+	z-index: 18;
+}
+
+.ss-tl-ghost-tooltip {
+	position: absolute;
+	top: 2px;
+	left: 4px;
+	padding: 1px 4px;
+	border-radius: 3px;
+	background: rgba(15, 23, 42, 0.85);
+	color: #f8fafc;
+	font-size: 10px;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.ss-tl-lanes-placeholder {
+	flex: 1;
+	position: relative;
+	min-height: 120px;
+	background-image: repeating-linear-gradient(
+		to bottom,
+		var(--ss-tl-lane) 0px,
+		var(--ss-tl-lane) 36px,
+		var(--ss-tl-lane-alt) 36px,
+		var(--ss-tl-lane-alt) 72px
+	);
+}
+
+.ss-tl-zoom-toast {
+	position: absolute;
+	right: 12px;
+	bottom: 12px;
+	padding: 4px 8px;
+	border-radius: 4px;
+	background: rgba(15, 23, 42, 0.9);
+	color: #f8fafc;
+	font-size: 11px;
+	font-weight: 600;
+	z-index: 40;
+	pointer-events: none;
+}
+
+.ss-tl-sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ss-tl-dock * {
+		transition: none !important;
+		animation: none !important;
+	}
+}

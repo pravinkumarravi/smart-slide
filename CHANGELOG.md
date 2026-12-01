@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Timeline Phase B: Dock Shell, Toolbar, Ruler & Playhead
+- Added `<TimelineDock>`, `<TimelineToolbar>`, `<TimeRuler>`, `<Playhead>`, inline SVG `icons.tsx`, and `timeline.css` (`--ss-tl-*` dark/light theme tokens + `prefers-reduced-motion`) in `src/admin/components/timeline/`.
+- Implemented Ctrl/Cmd+wheel cursor-centered zoom, Space/middle-mouse pan, top-edge dock height resize (min 120px, max 60vh, double-click collapse), resizable sticky track sidebar, and live `MM:SS:CS` playhead scrubbing.
+
 ### Timeline Phase A: Schema v2, Store Slice & Pure Helpers
 - Bumped `CURRENT_SCHEMA_VERSION` to `2` with `LayerTiming` (`enter`, `holdUntilMs`, `exit`, `loop`, `hover`) and `SlideBackgroundAnimation` (`startMs`, `durationMs`, `easing`) plus `migrateV1ToV2` in `src/schema/migrate.ts`.
 - Added `timeline` state slice (`zoom`, `scrollX`, `scrollY`, `snapEnabled`, `rowHeight`, `selectedClipIds`, `playbackRate`, `loop`, `playSelectedOnly`, `dockHeight`, `trackListWidth`, `marqueeMode`, `timelineMode`, `filter`, `search`, `zoomBySlide`) and timeline actions in `src/store/useEditorStore.ts`.
