@@ -64,7 +64,11 @@ export interface Layer {
 	delay: number;
 	duration: number;
 	easing?: string;
+	animIn?: string;
+	animOut?: string;
 	loopAnim?: 'none' | 'float' | 'pulse' | 'spin';
+	rotation?: number;
+	textAlign?: 'left' | 'center' | 'right';
 	customClass?: string;
 	customId?: string;
 	ariaLabel?: string;
@@ -151,18 +155,18 @@ declare global {
 		};
 		wp?: {
 			media?: ( opts: { title: string; multiple: boolean } ) => {
-				on: ( event: string, cb: () => void ) => void;
+					on: ( event: string, cb: () => void ) => void;
 				state: () => { get: ( key: string ) => { first: () => { toJSON: () => { url: string } } } };
 				open: () => void;
-			};
+				};
 			codeEditor?: {
-				initialize: (
+					initialize: (
 					el: HTMLTextAreaElement,
 					opts: Record<string, unknown>
 				) => {
-					codemirror: {
-						getValue: () => string;
-						toTextArea: () => void;
+						codemirror: {
+							getValue: () => string;
+							toTextArea: () => void;
 					};
 				};
 			};
